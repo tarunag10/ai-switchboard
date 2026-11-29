@@ -1,30 +1,149 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["productName", "repository", "appVersion", "publicRelease", "evidence", "claimPolicy"],
+  "required": [
+    "productName",
+    "repository",
+    "appVersion",
+    "publicRelease",
+    "evidence",
+    "claimPolicy",
+    "websiteArtifact"
+  ],
   "properties": {
-    "productName": { "const": "AI Switchboard" },
-    "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
-    "appVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "productName": {
+      "const": "AI Switchboard"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[^/]+/[^/]+$"
+    },
+    "appVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
     "publicRelease": {
       "type": "object",
-      "required": ["tag", "status", "asset", "source"],
+      "required": [
+        "tag",
+        "status",
+        "asset",
+        "source"
+      ],
       "properties": {
-        "tag": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
-        "status": { "enum": ["documented", "verified", "unverified"] },
-        "asset": { "type": "string", "minLength": 1 },
-        "source": { "type": "string", "minLength": 1 }
+        "tag": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "documented",
+            "verified",
+            "unverified"
+          ]
+        },
+        "asset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     },
     "evidence": {
       "type": "object",
-      "additionalProperties": { "enum": ["verified", "documented", "unverified", "blocked"] }
+      "additionalProperties": {
+        "enum": [
+          "verified",
+          "documented",
+          "unverified",
+          "blocked"
+        ]
+      }
     },
     "claimPolicy": {
       "type": "object",
-      "required": ["measuredNumbersRequireProvenance", "unverifiedEvidenceMustNotBePresentedAsLive", "releaseStatusAndAppVersionMustBeShownSeparately"],
-      "additionalProperties": { "type": "boolean" }
+      "required": [
+        "measuredNumbersRequireProvenance",
+        "unverifiedEvidenceMustNotBePresentedAsLive",
+        "releaseStatusAndAppVersionMustBeShownSeparately"
+      ],
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "websiteArtifact": {
+      "type": "object",
+      "required": [
+        "repository",
+        "version",
+        "asset",
+        "checksumAsset",
+        "publishedChecksum",
+        "distributionStatus",
+        "sourceCommit",
+        "signature",
+        "notarization",
+        "installedApp"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "asset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checksumAsset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publishedChecksum": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "distributionStatus": {
+          "enum": [
+            "candidate",
+            "released",
+            "withdrawn"
+          ]
+        },
+        "sourceCommit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature": {
+          "enum": [
+            "verified",
+            "unverified",
+            "blocked"
+          ]
+        },
+        "notarization": {
+          "enum": [
+            "verified",
+            "unverified",
+            "blocked"
+          ]
+        },
+        "installedApp": {
+          "enum": [
+            "verified",
+            "unverified",
+            "blocked"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

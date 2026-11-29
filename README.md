@@ -2,9 +2,9 @@
 
 **A local-first coding-agent switchboard for Claude Code, Codex, Headroom, RTK, and copyable context packs for other agents.**
 
-## Current Feature Snapshot
+## Current Source Feature Snapshot
 
-AI Switchboard now ships as more than a routing toggle. The current productization checkout includes:
+The version `0.0.2` source checkout includes the following product work. This list describes the repository, not a verified feature inventory for either downloadable DMG:
 
 - **One-click optimization modes**: Full optimization, Headroom only, RTK only, and Off, with reversible Doctor repair flows.
 - **Codex + Claude routing**: managed local routing through Headroom where supported, with oversized-turn safety handling and Codex repair guidance.
@@ -60,7 +60,7 @@ AI Switchboard is a privacy-first platform for turning local coding-agent optimi
 
 Switchboard is **local-first**, not offline-only. Claude, OpenAI, and other provider model calls still go to the configured remote APIs. Switchboard state, reversible client config edits, Doctor repair data, add-on setup, telemetry defaults, and Repo Intelligence metadata stay on your Mac.
 
-Current release truth is recorded in [docs/release-truth.json](docs/release-truth.json): this checkout builds app version `0.0.2`, while the repository's documented public release evidence refers to `v0.0.0`. Those are intentionally tracked separately until a new release is independently verified.
+Release truth is recorded in [docs/release-truth.json](docs/release-truth.json). This source checkout is version `0.0.2`; the latest GitHub Release is `v0.0.0` (published 5 July 2026). A `0.0.2` DMG and checksum are present in the website repository, but their source commit, signature, notarization, and installed behavior are not verified. The website must not present that candidate as a verified release until those checks are complete. See [feature availability](docs/feature-availability.md) for the boundary between source features and release claims.
 
 For local development, run `npm run app:run` or use the Codex desktop **Run** action. Both point at `script/build_and_run.sh`, which stops any existing app process and launches the Tauri development build. Use `script/build_and_run.sh --verify` when you want a one-command launch health check.
 
@@ -236,9 +236,9 @@ See [Threat Model](docs/threat-model.md) for the local proxy bind/auth boundary,
 
 ## Installing
 
-Normal macOS users should install a signed DMG from a verified GitHub release:
+The latest published GitHub release is `v0.0.0` (5 July 2026). Its release record documents Developer ID signing, notarization, stapler validation, and Gatekeeper acceptance; installed-app smoke remains unverified. For that documented artifact:
 
-1. Download the current AI Switchboard for Mac DMG from GitHub Releases. During the compatibility window, artifacts may still be named `Mac-AI-Switchboard_<version>.dmg`.
+1. Open the [v0.0.0 release page](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0), download `Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg`, and verify it against the adjacent checksum asset. This is older than the current source checkout. Do not use the website-hosted `0.0.2` candidate as a verified release until [its macOS checks](docs/feature-availability.md) are complete.
 2. Drag **AI Switchboard for Mac** into **Applications**. Current compatibility bundles may still appear as **Mac AI Switchboard** in Finder and `/Applications`.
 3. Launch the app and approve local runtime install on first run.
 4. Choose **Full optimization**, **Headroom only**, **RTK only**, or **Off**.
@@ -322,7 +322,7 @@ research/                    Tool compatibility and planning notes
 
 Updates ship outside the App Store through Tauri's updater and GitHub Releases. Local DMG builds and release workflows run validation before artifacts are published. See [docs/macos-release.md](docs/macos-release.md).
 
-Public download surfaces should use **AI Switchboard** for the platform and **AI Switchboard for Mac** for the macOS app. Link downloads to GitHub Releases rather than committing or mirroring local DMGs. During the compatibility window, release assets may still use `Mac-AI-Switchboard_<version>.dmg` names so updater feeds, installed-app smoke checks, and existing automation keep working.
+Public download surfaces should use **AI Switchboard** for the platform and **AI Switchboard for Mac** for the macOS app. Point the primary download to a named published GitHub release. The website repository also contains a mirrored `0.0.2` candidate; show it separately as unverified until its source commit and macOS evidence are recorded. See [feature availability](docs/feature-availability.md).
 
 Maintainer commands:
 

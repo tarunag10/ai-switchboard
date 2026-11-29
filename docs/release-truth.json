@@ -13,11 +13,25 @@
     "signedNotarizedPublicDmg": "documented",
     "publicInstalledAppSmoke": "unverified",
     "rebootLevelDoctorRollbackUninstall": "unverified",
-    "liveProductionAlias": "unverified"
+    "liveProductionAlias": "unverified",
+    "websiteCandidateChecksumPublished": "documented",
+    "websiteCandidateChecksumMatchesArtifact": "unverified"
   },
   "claimPolicy": {
     "measuredNumbersRequireProvenance": true,
     "unverifiedEvidenceMustNotBePresentedAsLive": true,
     "releaseStatusAndAppVersionMustBeShownSeparately": true
+  },
+  "websiteArtifact": {
+    "repository": "tarunag10/Mac-AI-Switchboard-site",
+    "version": "0.0.2",
+    "asset": "public/downloads/Mac-AI-Switchboard_0.0.2-signed-notarized-aarch64.dmg",
+    "checksumAsset": "public/downloads/Mac-AI-Switchboard_0.0.2-signed-notarized-aarch64.dmg.sha256",
+    "publishedChecksum": "466d5f7058be1117a463b755c5b3a23c44bea8e03965e222a577bfcdf0b98794",
+    "distributionStatus": "candidate",
+    "sourceCommit": "unknown",
+    "signature": "unverified",
+    "notarization": "unverified",
+    "installedApp": "unverified"
   }
 }

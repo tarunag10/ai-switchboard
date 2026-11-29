@@ -1,20 +1,24 @@
 # Installing AI Switchboard for Mac
 
-AI Switchboard for Mac is designed to be installed as a normal macOS DMG app. Signed, notarized public release artifacts are not published yet, so early testers should build from source or use a locally built unsigned DMG.
+AI Switchboard for Mac is distributed as a macOS DMG. The latest published GitHub Release is [v0.0.0](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0), dated 5 July 2026; its release notes document Developer ID signing, Apple notarization, stapler validation, and Gatekeeper acceptance. A separate `0.0.2` DMG and checksum are present in the website repository, but the current release record does not bind that file to a source commit or verify its signature, notarization, installation, or runtime behavior. Until those checks are recorded, use the published release page for the documented artifact and do not describe the website-hosted `0.0.2` build as verified.
 
 The app is local-first, not offline-only. Claude, OpenAI, and other model calls still go to the configured provider accounts. Switchboard mode, client config edits, Doctor repairs, add-ons, telemetry defaults, and Repo Intelligence metadata live on your Mac.
 
 ## Recommended User Install
 
-Once releases are published:
+For the latest published release:
 
-1. Download the current AI Switchboard for Mac DMG from GitHub Releases. During the compatibility window, artifacts may still be named `Mac-AI-Switchboard_<version>.dmg`.
+1. Open the [v0.0.0 GitHub Release](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0) and download `Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg` for Apple Silicon. Verify it against the adjacent `.sha256` release asset before opening it. This is the latest published release, not the current source version.
 2. Open the DMG and drag **AI Switchboard for Mac** into **Applications**. Current compatibility bundles may still appear as **Mac AI Switchboard** in Finder and `/Applications`.
 3. Launch the app from Applications.
 4. On first launch, approve the local runtime install. The app downloads a self-contained Python runtime and managed tools into `~/Library/Application Support/Mac AI Switchboard`.
 5. Choose **Full optimization**, **Headroom only**, **RTK only**, or **Off mode**.
 
-Public website/download copy should say **Download AI Switchboard for Mac** and link to the current GitHub Release. Keep the compatibility note visible anywhere the raw asset filename is shown: DMGs may still be named `Mac-AI-Switchboard_<version>.dmg` until updater, smoke-test, and install automation have a proven migration path.
+Public download copy should identify the exact version and link to its GitHub Release. Do not call the website-hosted `0.0.2` candidate the current release until its source commit and macOS checks are recorded. See [feature availability](feature-availability.md) for what may be claimed about each build.
+
+## Website-hosted 0.0.2 candidate
+
+The website repository contains `Mac-AI-Switchboard_0.0.2-signed-notarized-aarch64.dmg` (14,089,861 bytes) and a SHA-256 sidecar that states `466d5f7058be1117a463b755c5b3a23c44bea8e03965e222a577bfcdf0b98794`. The checksum text is published, but the DMG bytes have not been independently hashed in this review, and the release record does not identify the source commit. The filename is not proof of signing or notarization. Do not promote this file as a verified public release until the checks in [feature availability](feature-availability.md) are completed on macOS.
 
 ## Current Source Install
 

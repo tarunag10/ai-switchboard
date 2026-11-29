@@ -1,0 +1,125 @@
+--- a/README.md
++++ b/README.md
+@@ -5 +5 @@
+-The page mirrors the current app repo at [tarunag10/ai-switchboard](https://github.com/tarunag10/ai-switchboard): Headroom/Codex/Claude routing, RTK shell-output compression, Repo Intelligence packs, prompt-cache and compaction planning, Doctor repair flows, Ponytail/Caveman/MarkItDown add-on attribution, and the current release status.
++The page mirrors [tarunag10/ai-switchboard](https://github.com/tarunag10/ai-switchboard). Keep the public feature list tied to a named release and distinguish source-checkout features from features verified in an installed build.
+@@ -7 +7 @@
+-## Current Download
++## Release and downloads
+@@ -9,3 +9,12 @@
+-- Hosted DMG: `public/downloads/Mac-AI-Switchboard_0.0.1-signed-notarized-aarch64.dmg`
+-- Checksum: `public/downloads/Mac-AI-Switchboard_0.0.1-signed-notarized-aarch64.dmg.sha256`
+-- Status: signed with Developer ID Application and notarized by Apple; the stapled notarization is inside the app bundle in the DMG.
++- Latest published GitHub release: [v0.0.0](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0), published 5 July 2026.
++- Documented Apple Silicon DMG: [Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg](https://github.com/tarunag10/ai-switchboard/releases/download/v0.0.0/Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg)
++- Checksum: [SHA-256 sidecar](https://github.com/tarunag10/ai-switchboard/releases/download/v0.0.0/Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg.sha256)
++- Website candidate: `public/downloads/Mac-AI-Switchboard_0.0.2-signed-notarized-aarch64.dmg` and its `.sha256` file are present in this repository. The candidate's source commit, binary/checksum match, macOS signature, notarization, and installed behavior are not yet verified. Do not describe it as the latest release or as signed/notarized until that evidence is recorded.
++
++The active download button should point to the published GitHub release until the 0.0.2 candidate passes the macOS release checks and is formally released.
++
++## Feature copy
++
++Describe the documented release scope: local-first routing for supported Claude Code/Codex setups, RTK shell-output compression, reversible modes and Doctor guidance, and read-only Repo Intelligence packs. Make clear that provider requests still go to the user's configured providers.
++
++Do not claim that development-branch prompt-cache planning, compaction planning, Token X-Ray, model-routing experiments, add-on attribution, or expanded connector lifecycle support is included in the downloadable release until the candidate is tied to a source commit and installed on macOS. Do not use unproven savings percentages or imply that gated clients are fully managed.
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -30 +30,2 @@
+-const localDmgUrl = "/downloads/Mac-AI-Switchboard_0.0.2-signed-notarized-aarch64.dmg";
++const publicReleaseUrl = "https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0";
++const localDmgUrl = "https://github.com/tarunag10/ai-switchboard/releases/download/v0.0.0/Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg";
+@@ -43,6 +44,4 @@
+-  ["Claude Code", "Managed", "Switchboard runtime, Doctor, rollback"],
+-  ["Codex", "Managed", "Oversized-turn repair, routing"],
+-  ["RTK", "Auto", "Shell output compression"],
+-  ["Repo Intelligence", "Ready", "Packs, handoffs, MCP docs"],
+-  ["Ponytail + Caveman", "Add-on", "Prompt style compression"],
+-  ["Gemini + Windsurf", "Connector", "Watched and reported"],
++  ["Claude Code + Codex", "Supported source scope", "Local Headroom routing where supported; installed evidence is pending"],
++  ["RTK", "Shell output", "Compress command output in supported workflows"],
++  ["Repo Intelligence", "Read-only packs", "Local repo summaries and copyable agent handoffs"],
++  ["Other clients", "Guided / gated", "Support varies; some native setup remains manual"],
+@@ -52,4 +51,4 @@
+-  ["Prompt cache", "Stable context first", "amber"],
+-  ["Token X-ray", "Session waste visible", "teal"],
+-  ["Preemptive compact", "Before 413s happen", "green"],
+-  ["Model routing", "Cheap turns routed", "orange"],
++  ["Claude Code", "Supported route", "green"],
++  ["Codex", "Supported route", "teal"],
++  ["RTK", "Shell output", "amber"],
++  ["Repo packs", "Read-only context", "orange"],
+@@ -59,4 +58,4 @@
+-  ["0.0.2", "Signed and notarized DMG"],
+-  ["SQLite", "Telemetry ledger active"],
+-  ["Scoped", "Fail-open per client"],
+-  ["Nightly", "Proof scaffold wired"],
++  ["v0.0.0", "Latest GitHub release"],
++  ["0.0.2", "Website candidate"],
++  ["Apple Silicon", "DMG target"],
++  ["Pending", "Candidate Mac checks"],
+@@ -66,4 +65,4 @@
+-  ["macOS", "Apple Silicon Mac running a supported macOS release"],
+-  ["Signed DMG", "Developer ID signed and Apple-notarized installer"],
+-  ["Local-first", "Provider keys and telemetry stay in local configuration"],
+-  ["Reversible", "Every managed route can be paused or rolled back"],
++  ["Published release", "Available", "v0.0.0 is the latest GitHub release, dated 5 July 2026"],
++  ["Website build", "Verification pending", "A v0.0.2 DMG and checksum are staged; source and macOS checks are outstanding"],
++  ["Platform", "Apple Silicon", "The documented DMG targets Apple Silicon Macs"],
++  ["Install proof", "Not confirmed", "No current clean-install and first-run confirmation is recorded"],
+@@ -76 +75 @@
+-  ["What do I need to install it?", "An Apple Silicon Mac and the signed, notarized DMG are enough to get started. Supported clients can be connected from the local setup panel after installation."],
++  ["What do I need to install it?", "The documented v0.0.0 DMG targets Apple Silicon. Installed behavior has not been confirmed on a clean Mac in the current release record."],
+@@ -84,2 +83,2 @@
+-      onClick={() => track("cta_click", "download_signed_notarized_dmg", localDmgUrl)}
+-      aria-label="Download signed and notarized AI Switchboard for Mac DMG"
++      onClick={() => track("cta_click", "download_published_release_dmg", localDmgUrl)}
++      aria-label="Download AI Switchboard for Mac v0.0.0 DMG"
+@@ -90 +89 @@
+-        <small>signed and notarized</small>
++        <small>v0.0.0 · Apple Silicon</small>
+@@ -142 +141 @@
+-        <span>RTK saved 68% on shell output</span>
++        <span>RTK compresses supported shell output</span>
+@@ -163 +162 @@
+-          alt="AI Switchboard dashboard showing token savings, session savings, and runtime history"
++          alt="Illustrative AI Switchboard dashboard preview"
+@@ -167,2 +166,2 @@
+-        <span><span className="pulse-dot" /> Headroom is running</span>
+-        <strong>Visibility when it matters.</strong>
++        <span><span className="pulse-dot" /> Interface preview</span>
++        <strong>AI Switchboard for Mac</strong>
+@@ -215 +214 @@
+-              One quiet control panel for leaner AI coding turns. Keep your tools fast, your savings visible, and every change reversible.
++              A menu bar app for managing supported coding-agent routes, shell-output compression, and read-only repository context packs. Provider model calls still use the services configured in your tools.
+@@ -229,3 +228,3 @@
+-              <span><CheckCircle2 size={16} /> Scoped fail-open</span>
+-              <span><Route size={16} /> Model routing</span>
+-              <span><ShieldCheck size={16} /> Reversible setup</span>
++              <span><CheckCircle2 size={16} /> Local-first</span>
++              <span><Route size={16} /> Supported routes</span>
++              <span><ShieldCheck size={16} /> Read-only repo packs</span>
+@@ -234 +233 @@
+-              Current DMG is signed with Developer ID and notarized by Apple. <a href={localDmgChecksumUrl}>Verify SHA-256</a>.
++              The latest published release is v0.0.0. The website-hosted v0.0.2 build is a candidate until its source and Mac installation checks have been verified. <a href={publicReleaseUrl}>View release</a> · <a href={localDmgChecksumUrl}>Verify SHA-256</a>.
+@@ -253 +252 @@
+-            <p>Everything you need to decide whether AI Switchboard belongs on this Mac is visible before you download it.</p>
++            <p>Release status and outstanding installation checks are shown before you download.</p>
+@@ -256 +255 @@
+-            {requirementRows.map(([label, detail]) => (
++            {requirementRows.map(([label, state, detail]) => (
+@@ -259 +258 @@
+-                <span><CheckCircle2 size={14} aria-hidden="true" /> Ready</span>
++                <span>{state}</span>
+@@ -312 +311 @@
+-            <p>Prompt-cache reads, token buckets, redundant file reads, routing decisions, and compaction checks flow into telemetry before they show up in the UI.</p>
++            <p>The app distinguishes measured, estimated, and inferred savings. Results depend on the client, provider, and workflow; no universal savings percentage is promised here.</p>
+@@ -316,2 +315,2 @@
+-            <h2>One switch, many tools.</h2>
+-            <p>Full optimization turns on the stack: Headroom, RTK, prompt-cache ordering, repo packs, preemptive compaction, and provider-specific guardrails.</p>
++            <h2>Core controls, with support stated plainly.</h2>
++            <p>Use the documented modes for supported clients. Other integrations may offer a guide or read-only handoff while native setup remains gated.</p>
+@@ -321,2 +320,2 @@
+-            <h2>Fast by default, visible when paused.</h2>
+-            <p>If a client needs native compaction or retry, AI Switchboard fails open per client and shows the paused savings state instead of pretending it is active.</p>
++            <h2>Local state, clear boundaries.</h2>
++            <p>Switchboard is local-first, not offline-only. Provider requests still go to the services configured in your coding tools.</p>

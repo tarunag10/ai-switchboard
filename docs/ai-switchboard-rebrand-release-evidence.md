@@ -58,3 +58,10 @@ Remaining public-release blockers:
 
 - Public installed-app smoke: the beta checklist still needs explicit tester confirmation before `npm run smoke:installed -- --confirm` can be treated as public release evidence.
 - Reboot-level public Doctor/Rollback/uninstall proof: local non-destructive uninstall proof passes, but reboot-level destructive/uninstall survival remains intentionally separate.
+
+
+## Cross-repository reconciliation — 2026-11-29
+
+The latest GitHub release remains `v0.0.0`, published 2026-07-05. The current app source manifests are `0.0.2`. The website repository contains a `0.0.2` Apple Silicon DMG (14,089,861 bytes) and a checksum sidecar stating `466d5f7058be1117a463b755c5b3a23c44bea8e03965e222a577bfcdf0b98794`, but no source commit or installed-app evidence binds the candidate to the source. The site repository also contains `0.0.0` and `0.0.1` DMGs.
+
+Keep `v0.0.0` as the latest published release in release truth. Record `0.0.2` separately as a website candidate. The checksum sidecar's presence does not prove it matches the DMG bytes. Signature, notarization, clean installation, first-run behavior, reboot/rollback/uninstall behavior, and delivery through the production aliases remain unverified for the candidate. See [feature availability](feature-availability.md) and the site proposal under `review/site-proposal/`.
