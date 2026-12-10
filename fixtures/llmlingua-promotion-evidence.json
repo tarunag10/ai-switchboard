@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "engineId": "llmlingua-2",
+  "recordedAt": "2026-12-10",
+  "upstream": {
+    "repo": "https://github.com/microsoft/LLMLingua",
+    "license": "MIT",
+    "vendoredUpstreamCode": false,
+    "bundledModelWeights": false,
+    "note": "LLMLingua is the Microsoft research repo that compresses prompts. There is no Microsoft repo named \"AI Tokenizer\"."
+  },
+  "activation": {
+    "status": "blocked",
+    "activationMode": "experimental",
+    "liveProviderRouting": false,
+    "shadowOnly": true
+  },
+  "runtime": {
+    "sidecarPath": "/compress",
+    "envVariables": ["LLMLINGUA_2_EXECUTABLE", "LLMLINGUA_2_PATH"],
+    "loopbackOnly": true,
+    "confidenceLabel": "estimated"
+  },
+  "gates": [
+    {
+      "id": "local-model-installed",
+      "passed": false,
+      "evidence": "No local model weights or sidecar executable are recorded for this repository."
+    },
+    {
+      "id": "quality-baseline",
+      "passed": false,
+      "evidence": "No golden-fixture run with the engine enabled exists yet."
+    },
+    {
+      "id": "protected-content-byte-exact",
+      "passed": false,
+      "evidence": "Adapter rejects changed protected spans, but no recorded fixture run proves retention across the benchmark set."
+    },
+    {
+      "id": "fail-open-latency",
+      "passed": false,
+      "evidence": "Adapter fails open on timeout, error, and no-saving replies; cold-start latency baseline is not recorded."
+    },
+    {
+      "id": "provider-billed-counterfactual",
+      "passed": false,
+      "evidence": "Savings stay estimated until a provider-billed counterfactual pair is recorded."
+    }
+  ]
+}

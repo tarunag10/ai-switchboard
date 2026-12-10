@@ -32,6 +32,7 @@ These captures show the current menu bar UI surface and live setup/status panels
 ## Main Page Index
 
 Visible docs:
+- [Token compression deep dive](docs/token-compression-deep-dive.md)
 - [Plan status ledger](docs/plan-status-ledger.md)
 - [Product roadmap plan](docs/product-roadmap-plan.md)
 - [Agent Control Center implementation plan](docs/agent-control-center-implementation-plan.md)

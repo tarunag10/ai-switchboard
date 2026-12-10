@@ -21,6 +21,8 @@ npm run smoke:world-class-plan:local
 
 ## Related plans
 
+- [Token compression deep dive](../token-compression-deep-dive.md)
+- [LLMLingua-2 sidecar adapter](../integrations/llmlingua-2-adapter.md)
 - [Token optimization add-ons](../token-optimization-addons-implementation-plan.md)
 - [Plan status ledger](../plan-status-ledger.md)
 - [Product roadmap](../product-roadmap-plan.md)

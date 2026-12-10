@@ -92,6 +92,7 @@ const gateScripts = [
   "scripts/check-leanctx-promotion-gate.mjs",
   "scripts/check-pxpipe-promotion-gate.mjs",
   "scripts/check-semantic-cache-v2-gate.mjs",
+  "scripts/check-llmlingua-promotion-gate.mjs",
 ];
 
 for (const script of gateScripts) {
