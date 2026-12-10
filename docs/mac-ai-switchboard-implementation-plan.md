@@ -1328,7 +1328,7 @@ Managed reference paths:
      url "https://github.com/tarunag10/ai-switchboard/releases/download/v#{version}/Mac-AI-Switchboard_#{version}_mac.dmg"
      name "Mac AI Switchboard"
      desc "Local-first Mac switchboard for AI coding agents"
-     homepage "https://github.com/tarunag10/mac-ai-switchboard"
+     homepage "https://github.com/tarunag10/ai-switchboard"
      app "Mac AI Switchboard.app"
    end
    ```

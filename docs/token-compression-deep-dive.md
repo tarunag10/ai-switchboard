@@ -32,9 +32,9 @@ Measured snapshot:
 
 ### P0 — 1. The install instructions point at a stale repository name
 
-`README.md` badges and the clone command still use `tarunag10/mac-ai-switchboard`. The git remote is `tarunag10/ai-switchboard`. The release links are already updated. A new user who copies the clone command gets a redirect or a 404.
+The `README.md` badge, the README clone command, and the `docs/install.md` clone command used the old `mac-ai-switchboard` GitHub slug. The git remote is `tarunag10/ai-switchboard`. A new user who copied the clone command got a redirect or a 404.
 
-Fix: one repository slug constant, used by README, install docs, and support copy. Add a docs check that fails on a stale slug.
+Status: fixed. README and install docs now use the real slug, and `npm run check:repo-slug` fails when a doc points at the old name or when the clone command is missing.
 
 ### P0 — 2. The gates test strings, not behavior
 

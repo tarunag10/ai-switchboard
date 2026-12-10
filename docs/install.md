@@ -25,8 +25,8 @@ The website repository contains `Mac-AI-Switchboard_0.0.2-signed-notarized-aarch
 Until a signed DMG is published:
 
 ```bash
-git clone https://github.com/tarunag10/mac-ai-switchboard.git
-cd mac-ai-switchboard
+git clone https://github.com/tarunag10/ai-switchboard.git
+cd ai-switchboard
 npm install
 cat > .env <<'EOF'
 HEADROOM_LOCAL_ONLY="1"

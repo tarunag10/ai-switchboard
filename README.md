@@ -26,7 +26,7 @@ These captures show the current menu bar UI surface and live setup/status panels
 | --- | --- | --- |
 | ![AI Switchboard for Mac current status](docs/screenshots/switchboard-current-status.png) | ![Repo Intelligence agent session handoff](docs/screenshots/repo-intelligence-agent-session.png) | ![Add-ons optimization stack status](docs/screenshots/addons-optimization-stack.png) |
 
-[![Repository](https://img.shields.io/badge/GitHub-tarunag10%2Fmac--ai--switchboard-blue?style=for-the-badge&logo=github)](https://github.com/tarunag10/mac-ai-switchboard)
+[![Repository](https://img.shields.io/badge/GitHub-tarunag10%2Fai--switchboard-blue?style=for-the-badge&logo=github)](https://github.com/tarunag10/ai-switchboard)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 
 ## Main Page Index
@@ -247,8 +247,8 @@ The latest published GitHub release is `v0.0.0` (5 July 2026). Its release recor
 If the required release asset is unavailable or its evidence is not verified, build from source:
 
 ```bash
-git clone https://github.com/tarunag10/mac-ai-switchboard.git
-cd mac-ai-switchboard
+git clone https://github.com/tarunag10/ai-switchboard.git
+cd ai-switchboard
 npm install
 cat > .env <<'EOF'
 HEADROOM_LOCAL_ONLY="1"
