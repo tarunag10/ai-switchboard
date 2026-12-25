@@ -54,6 +54,9 @@ jobs:
           workspaces: |
             src-tauri -> target
 
+      - name: Verify queue policy rehearsal
+        run: python3 -m unittest discover -s benchmarks/queue-rehearsal -v
+
       - name: Install frontend dependencies
         run: npm ci
 
