@@ -530,9 +530,10 @@ fn model_routing_evidence_rejects_duplicate_instants_with_different_offsets() {
     let previous_home = std::env::var_os("HOME");
     std::env::set_var("HOME", home.path());
     reset_for_tests();
+    let captured_at = chrono::Utc::now();
     let base = ModelRoutingEvidenceObservation {
         run_id: "run-equivalent-instant".to_string(),
-        captured_at: "2026-08-21T12:00:00Z".to_string(),
+        captured_at: captured_at.to_rfc3339(),
         task_class: "formatting".to_string(),
         arm: ModelRoutingEvidenceArm::Baseline,
         baseline_model: "base-model".to_string(),
@@ -546,7 +547,8 @@ fn model_routing_evidence_rejects_duplicate_instants_with_different_offsets() {
     record_model_routing_evidence(&base).expect("first instant should persist");
 
     let mut equivalent = base;
-    equivalent.captured_at = "2026-08-21T13:00:00+01:00".to_string();
+    let offset = chrono::FixedOffset::east_opt(3600).expect("fixed offset");
+    equivalent.captured_at = captured_at.with_timezone(&offset).to_rfc3339();
     let error = record_model_routing_evidence(&equivalent)
         .expect_err("equivalent timestamp instant must be treated as duplicate");
     assert!(error.to_string().contains("duplicate"));

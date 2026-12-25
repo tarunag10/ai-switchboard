@@ -689,3 +689,7 @@ fn remove_json_key_if_matches(
         _ => false,
     }
 }
+
+#[cfg(test)]
+#[path = "client_provider_configs_tests.rs"]
+mod tests;

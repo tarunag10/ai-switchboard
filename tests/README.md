@@ -10,6 +10,7 @@ Current automated coverage includes:
 - Rust unit tests for dashboard state assembly, updater endpoint parsing, and client adapter helpers
 - Rust dashboard state tests isolated to temp app-data directories instead of the real user profile
 - Rust client_adapters lifecycle tests (apply → verify → disable → clear) under a temp `$HOME` via `serial_test`
+- Rust verification/detection/config tests for `client_setup_verify`, `client_detection`, `client_claude_settings`, `client_provider_configs`, and `learning_commands` (temp `$HOME`, fake binaries, stubbed `headroom` entrypoints)
 - Rust proxy_intercept end-to-end tests for bearer-token capture + backend forwarding and the 502 path on unreachable backends
 - Rust keychain debug-store round-trip tests under a temp `$HOME`
 - Rust lib.rs decoder tests for `classify_bootstrap_failure` and `read_applied_patterns_for_project` / `delete_applied_pattern`
@@ -23,8 +24,10 @@ Release gating:
 
 Known gaps / follow-up coverage:
 
-- App.tsx (4846 lines) still has no direct render tests — only the launcher
-  transition helpers it now consumes are covered. Adding `@testing-library/react`
-  render tests for `LauncherShell` would close this.
+- `src/app/TrayApp.tsx` (3.6k lines) is covered by the integrated shell tests
+  (`TrayApp.integration.test.tsx`) and gated at a 40% floor in
+  `vite.config.ts`; the legacy 90% thresholds still apply to
+  `src/components/**/*.tsx` and `src/lib/**/*.ts`.
+- `src/components/TrayAppShell.tsx` has no direct render tests yet.
 - Telemetry JSONL append failure modes (disk full, partial write) — the
   snapshot path is well-covered but the append path is not.

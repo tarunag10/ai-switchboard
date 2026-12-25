@@ -421,3 +421,7 @@ pub fn verify_client_setup(client_id: &str) -> Result<ClientSetupVerification> {
         failures,
     })
 }
+
+#[cfg(test)]
+#[path = "client_setup_verify_tests.rs"]
+mod tests;

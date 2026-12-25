@@ -384,3 +384,7 @@ pub(crate) fn remove_pre_tool_use_markers(settings_path: &Path, markers: &[&str]
 
     Ok(true)
 }
+
+#[cfg(test)]
+#[path = "client_claude_settings_tests.rs"]
+mod tests;

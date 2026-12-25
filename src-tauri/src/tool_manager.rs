@@ -4887,9 +4887,11 @@ S(('127.0.0.1', int(sys.argv[1])), H).serve_forever()
     }
 
     #[test]
+    #[serial_test::serial]
     fn ponytail_disabled_receipt_reports_installed_not_missing() {
         // A bundled receipt with enabled:false means the app owns no active
         // guidance blocks, but the card remains installed and can be enabled.
+        let _home = TestHome::new("ponytail-disabled-home");
         let (root, runtime, manager) = seed_test_runtime("ponytail-disabled");
         fs::write(
             runtime.tools_dir.join("ponytail.json"),

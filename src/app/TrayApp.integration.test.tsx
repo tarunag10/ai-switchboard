@@ -195,4 +195,50 @@ describe("TrayApp integrated shell", () => {
       expect(invokeMock).toHaveBeenCalledWith("hide_launcher_animated", undefined),
     );
   });
+
+  it("surfaces connector IPC failures in Settings after boot", async () => {
+    invokeMock.mockImplementation(async (command) => {
+      switch (command) {
+        case "get_dashboard_state":
+          return dashboardResponse;
+        case "get_bootstrap_progress":
+          return {
+            currentStep: null,
+            overallPercent: 100,
+            message: "Ready",
+            running: false,
+            complete: true,
+            failed: false,
+            error: null,
+            logs: [],
+          };
+        case "get_client_connectors":
+          throw new Error("connector service offline");
+        case "get_savings_attribution_events":
+          return [];
+        case "load_release_readiness_report":
+          return null;
+        case "accept_terms":
+          return true;
+        default:
+          throw new Error(`Unavailable in browser smoke: ${command}`);
+      }
+    });
+
+    render(<TrayApp />);
+
+    expect(
+      await screen.findByRole("navigation", { name: "AI Switchboard navigation" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    await waitFor(() =>
+      expect(screen.getAllByText("Connector readiness").length).toBeGreaterThan(0),
+    );
+    const verifyButtons = screen.getAllByRole("button", { name: "Verify now" });
+    fireEvent.click(verifyButtons[verifyButtons.length - 1]);
+    const errors = await screen.findAllByText("connector service offline");
+    expect(errors.some((element) => element.closest("[hidden]") === null)).toBe(
+      true,
+    );
+  }, 30_000);
 });

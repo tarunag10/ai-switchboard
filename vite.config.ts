@@ -23,17 +23,29 @@ export default defineConfig({
     setupFiles: ["src/test/setup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/components/**/*.tsx", "src/lib/**/*.ts"],
+      include: ["src/components/**/*.tsx", "src/lib/**/*.ts", "src/app/**/*.tsx"],
       exclude: [
         "src/lib/types.ts",
         "src/**/*.test.{ts,tsx}"
       ],
       reporter: ["text", "json-summary", "html"],
       thresholds: {
-        lines: 90,
-        statements: 90,
-        functions: 90,
-        branches: 82
+        // Legacy gates: keep the 90% bar for components and lib combined.
+        "src/{components,lib}/**/*.{ts,tsx}": {
+          lines: 90,
+          statements: 90,
+          functions: 90,
+          branches: 82
+        },
+        // TrayApp.tsx is a 3.6k-line orchestrator whose render paths depend on
+        // Tauri IPC; gate it at a realistic floor so it can no longer drift
+        // untracked outside coverage.
+        "src/app/**/*.tsx": {
+          lines: 40,
+          statements: 40,
+          functions: 40,
+          branches: 32
+        }
       }
     }
   },

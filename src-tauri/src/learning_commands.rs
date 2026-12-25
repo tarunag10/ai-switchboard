@@ -456,12 +456,19 @@ pub async fn list_live_learnings(
     state: State<'_, AppState>,
     project_path: String,
 ) -> Result<Vec<LiveLearning>, String> {
+    list_live_learnings_for_state(&state, &project_path)
+}
+
+pub(crate) fn list_live_learnings_for_state(
+    state: &AppState,
+    project_path: &str,
+) -> Result<Vec<LiveLearning>, String> {
     let memory_path = crate::headroom_memory_db_path();
     if !memory_path.exists() {
         return Ok(Vec::new());
     }
-    let stdout = memory_export_cached(&state, &memory_path)?;
-    parse_live_learnings(&stdout, &project_path)
+    let stdout = memory_export_cached(state, &memory_path)?;
+    parse_live_learnings(&stdout, project_path)
 }
 
 #[tauri::command]
@@ -469,12 +476,19 @@ pub async fn list_live_learnings_for_projects(
     state: State<'_, AppState>,
     project_paths: Vec<String>,
 ) -> Result<HashMap<String, Vec<LiveLearning>>, String> {
+    list_live_learnings_for_projects_for_state(&state, &project_paths)
+}
+
+pub(crate) fn list_live_learnings_for_projects_for_state(
+    state: &AppState,
+    project_paths: &[String],
+) -> Result<HashMap<String, Vec<LiveLearning>>, String> {
     let memory_path = crate::headroom_memory_db_path();
     if !memory_path.exists() {
-        return Ok(empty_live_learnings_for_projects(&project_paths));
+        return Ok(empty_live_learnings_for_projects(project_paths));
     }
-    let stdout = memory_export_cached(&state, &memory_path)?;
-    aggregate_live_learnings(&stdout, &project_paths)
+    let stdout = memory_export_cached(state, &memory_path)?;
+    aggregate_live_learnings(&stdout, project_paths)
 }
 
 pub(crate) fn empty_live_learnings_for_projects(
@@ -499,10 +513,7 @@ pub(crate) fn aggregate_live_learnings(
     Ok(out)
 }
 
-pub(crate) fn memory_export_cached(
-    state: &State<'_, AppState>,
-    memory_path: &Path,
-) -> Result<String, String> {
+pub(crate) fn memory_export_cached(state: &AppState, memory_path: &Path) -> Result<String, String> {
     if let Some(cached) = state.cached_memory_export() {
         return Ok(cached);
     }
@@ -517,6 +528,13 @@ pub async fn delete_live_learning(
     state: State<'_, AppState>,
     memory_id: String,
 ) -> Result<(), String> {
+    delete_live_learning_for_state(&state, &memory_id)
+}
+
+pub(crate) fn delete_live_learning_for_state(
+    state: &AppState,
+    memory_id: &str,
+) -> Result<(), String> {
     let memory_path = crate::headroom_memory_db_path();
     if !memory_path.exists() {
         return Err("Memory database does not exist.".into());
@@ -525,7 +543,7 @@ pub async fn delete_live_learning(
     let output = Command::new(&entrypoint)
         .arg("memory")
         .arg("delete")
-        .arg(&memory_id)
+        .arg(memory_id)
         .arg("--force")
         .arg("--db-path")
         .arg(&memory_path)
@@ -704,3 +722,7 @@ pub(crate) fn pattern_matches_project(
     }
     false
 }
+
+#[cfg(test)]
+#[path = "learning_commands_tests.rs"]
+mod tests;
