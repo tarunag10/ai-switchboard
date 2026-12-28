@@ -673,10 +673,8 @@ const requiredSourceSignals = {
     "Repo Memory MCP service is unhealthy",
     "descriptor, repo-memory script, and Node runtime evidence must be healthy",
   ],
-  "src-tauri/src/state.rs": [
-    "repo_memory_mcp_service_healthy",
-    "service_unhealthy",
-  ],
+  "src-tauri/src/state.rs": ["repo_memory_mcp_service_healthy"],
+  "src-tauri/src/state/repo_memory_mcp.rs": ["service_unhealthy"],
   "scripts/repo-intelligence.mjs": [
     "buildRepoSymbols",
     "buildSymbolEdges",

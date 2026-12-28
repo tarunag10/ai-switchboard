@@ -446,6 +446,48 @@
       "path": "src/lib/trayRuntimeHealth.ts",
       "parent": "tray-app-controller",
       "domain": "tray-runtime-health"
+    },
+    {
+      "id": "state-app-state-core",
+      "path": "src-tauri/src/state/app_state_core.rs",
+      "parent": "state",
+      "domain": "app-state-construction"
+    },
+    {
+      "id": "state-app-state-upgrade",
+      "path": "src-tauri/src/state/app_state_upgrade.rs",
+      "parent": "state",
+      "domain": "app-state-runtime-upgrade"
+    },
+    {
+      "id": "state-app-state-runtime",
+      "path": "src-tauri/src/state/app_state_runtime.rs",
+      "parent": "state",
+      "domain": "app-state-process-lifecycle"
+    },
+    {
+      "id": "state-app-state-cache",
+      "path": "src-tauri/src/state/app_state_cache.rs",
+      "parent": "state",
+      "domain": "app-state-caches"
+    },
+    {
+      "id": "state-app-state-savings",
+      "path": "src-tauri/src/state/app_state_savings.rs",
+      "parent": "state",
+      "domain": "app-state-savings-attribution"
+    },
+    {
+      "id": "state-app-state-pricing",
+      "path": "src-tauri/src/state/app_state_pricing.rs",
+      "parent": "state",
+      "domain": "app-state-dashboard-pricing-gate"
+    },
+    {
+      "id": "state-app-tests",
+      "path": "src-tauri/src/state_tests.rs",
+      "parent": "state",
+      "domain": "app-state-tests"
     }
   ],
   "watchlist": [
@@ -467,6 +509,7 @@
     "Each watchlist entry tracks a baseline and maxGrowthLines; CI fails when a tracked file grows without an intentional baseline bump.",
     "2026-12-28: optimization model_routing tests extracted (model_routing_tests.rs); pre-existing oversized telemetry_store submodules registered in watchlist at current size with 10-line growth caps.",
     "2026-12-28 P3.4 landed: model_routing, telemetry_store, telemetry_store_tests, router_shadow, router_shadow_tests and model_routing_evidence split into <=450-line submodules; god baselines re-based and the four optimization watchlist entries retired (TrayApp.tsx remains on the watchlist).",
-    "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines."
+    "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines.",
+    "2026-12-28 state.rs split: 5,179 lines -> 527-line module + six impl AppState modules (state/app_state_{core,upgrade,runtime,cache,savings,pricing}.rs, <=556 lines) and state_tests.rs (86 test fns)."
   ]
 }

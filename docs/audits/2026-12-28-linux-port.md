@@ -197,3 +197,9 @@ First `TrayApp.tsx` extraction (P3.3-watchlist): pure runtime-health + callout d
 moved to `src/lib/trayRuntimeHealth.ts` with `trayRuntimeHealth.test.ts` (7 tests);
 `TrayApp.tsx` 3,661 → 3,507 lines. Remaining `TrayApp.tsx`, `state.rs`, `tool_manager.rs`
 and `repo_intelligence.rs` splits are the next slices.
+
+Second slice (state.rs): `src-tauri/src/state.rs` 5,179 → 527 lines with six `impl AppState`
+modules under `src-tauri/src/state/` (`app_state_core` 291, `app_state_upgrade` 556,
+`app_state_runtime` 281, `app_state_cache` 375, `app_state_savings` 120, `app_state_pricing`
+441) and the 86-test inline module moved to `src-tauri/src/state_tests.rs` (registered as
+`#[path]` tests module). 78 state tests pass.
