@@ -165,6 +165,30 @@ fn payload_file_mutation_after_hash_is_detected() {
     ));
 }
 
+fn set_symlink_mtime(path: &std::path::Path, seconds: i64) {
+    use std::os::unix::ffi::OsStrExt;
+    let c_path = std::ffi::CString::new(path.as_os_str().as_bytes()).expect("cstring path");
+    let times = [
+        libc::timespec {
+            tv_sec: seconds as libc::time_t,
+            tv_nsec: 0,
+        },
+        libc::timespec {
+            tv_sec: seconds as libc::time_t,
+            tv_nsec: 0,
+        },
+    ];
+    let rc = unsafe {
+        libc::utimensat(
+            libc::AT_FDCWD,
+            c_path.as_ptr(),
+            times.as_ptr(),
+            libc::AT_SYMLINK_NOFOLLOW,
+        )
+    };
+    assert_eq!(rc, 0, "utimensat symlink mtime");
+}
+
 #[test]
 fn launcher_replacement_after_plan_validation_invalidates_the_plan() {
     let fixture = Fixture::new();
@@ -175,6 +199,10 @@ fn launcher_replacement_after_plan_validation_invalidates_the_plan() {
             fs::remove_file(&link).expect("remove launcher link");
             symlink("../lib/node_modules/@openai/codex/bin/codex.js", &link)
                 .expect("replace launcher link");
+            // Give the replacement a distinct mtime: Linux filesystems can reuse
+            // the freed inode immediately and coarse timestamps can land in the
+            // same tick, which would make the new symlink look identical.
+            set_symlink_mtime(&link, 1_000_000);
         }
     });
     assert_eq!(

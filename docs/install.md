@@ -76,7 +76,7 @@ From a source checkout:
 
 ```bash
 npm install
-npm run build:linux          # deb + AppImage -> dist/linux/
+npm run build:linux          # deb + AppImage + rpm -> dist/linux/
 npm run check:linux-bundle   # bundle contract + artifact inspection
 ```
 
@@ -87,6 +87,8 @@ enabled):
 
 ```bash
 sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
+# Fedora / RHEL family:
+sudo dnf install ./dist/linux/AI-Switchboard-<version>-1.x86_64.rpm
 ```
 
 Or install the AppImage into your user account without root:

@@ -277,11 +277,11 @@ The local install command installs, ad-hoc signs, smoke-checks, and opens the cu
 
 ### Linux desktop build
 
-Linux builds ship the same app as `.deb` and `.AppImage` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64):
+Linux builds ship the same app as `.deb`, `.AppImage`, and `.rpm` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64):
 
 ```bash
 npm install
-npm run build:linux            # deb + AppImage -> dist/linux/ + SHA256SUMS
+npm run build:linux            # deb + AppImage + rpm -> dist/linux/ + SHA256SUMS
 npm run check:linux-bundle     # package contract + artifact inspection
 sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
 # or per-user AppImage install (no root):
@@ -340,7 +340,8 @@ src-tauri/src/insights.rs    Local recommendations
 src-tauri/src/runtime_distribution.rs Pinned Python/Headroom/RTK artifacts per platform (macOS + Linux)
 src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage, desktop entry, no macOS probe hook)
 src-tauri/linux/ai-switchboard.desktop Linux desktop entry template (incl. headroom:// deep link)
-scripts/build-linux.sh       Linux deb/AppImage build + SHA256SUMS into dist/linux/
+scripts/build-linux.sh       Linux deb/AppImage/rpm build + SHA256SUMS into dist/linux/
+scripts/sign-linux-artifacts.sh Optional GPG detached signatures for Linux artifacts
 scripts/install-linux.sh     Per-user AppImage installer / uninstaller
 scripts/check-linux-bundle.mjs Linux packaging contract + artifact gate
 scripts/                     Release, smoke, repo-intelligence, and validation helpers

@@ -5,9 +5,18 @@
     "maxBytes": 40960
   },
   "originalBaselines": {
-    "client-adapters": { "lines": 9414, "bytes": 380748 },
-    "app-shell": { "lines": 5990, "bytes": 209091 },
-    "global-styles": { "lines": 11994, "bytes": 241836 }
+    "client-adapters": {
+      "lines": 9414,
+      "bytes": 380748
+    },
+    "app-shell": {
+      "lines": 5990,
+      "bytes": 209091
+    },
+    "global-styles": {
+      "lines": 11994,
+      "bytes": 241836
+    }
   },
   "godFiles": [
     {
@@ -15,10 +24,10 @@
       "path": "src-tauri/src/optimization/model_routing.rs",
       "domain": "model-routing-policy-and-evidence",
       "splitSlice": "P3.4-model-routing-split",
-      "baselineLines": 1384,
-      "baselineBytes": 54917,
-      "maxGrowthLines": 1,
-      "reason": "Intentional routing boundary retained while completion-handle and evidence contracts are split into provider-bound modules."
+      "baselineLines": 891,
+      "baselineBytes": 33582,
+      "maxGrowthLines": 10,
+      "reason": "Routing policy boundary; test module extracted to model_routing_tests.rs (P3.4-model-routing-split)."
     },
     {
       "id": "optimization-telemetry-store",
@@ -35,10 +44,10 @@
       "path": "src-tauri/src/optimization/telemetry_store_tests.rs",
       "domain": "optimization-telemetry-tests",
       "splitSlice": "P3.4-telemetry-tests-split",
-      "baselineLines": 504,
-      "baselineBytes": 19961,
-      "maxGrowthLines": 40,
-      "reason": "Test-only monolith retained temporarily while export, persistence, and corruption fixtures are separated."
+      "baselineLines": 751,
+      "baselineBytes": 27747,
+      "maxGrowthLines": 10,
+      "reason": "Test-only monolith retained temporarily while export, persistence, and corruption fixtures are separated; baseline reconciled 2026-12-28 (751 lines)."
     }
   ],
   "splitModules": [
@@ -293,6 +302,12 @@
       "path": "src/lib/useMasterActivationController.ts",
       "parent": "app-shell",
       "domain": "tray-master-activation-controller"
+    },
+    {
+      "id": "optimization-model-routing-tests",
+      "path": "src-tauri/src/optimization/model_routing_tests.rs",
+      "parent": "optimization-model-routing",
+      "domain": "model-routing-policy-tests"
     }
   ],
   "watchlist": [
@@ -305,12 +320,53 @@
       "baselineBytes": 164459,
       "maxGrowthLines": 150,
       "reason": "Tray app controller; further view wiring and onboarding extraction planned."
+    },
+    {
+      "id": "optimization-model-routing-tests",
+      "path": "src-tauri/src/optimization/model_routing_tests.rs",
+      "domain": "model-routing-policy-tests",
+      "splitSlice": "P3.4-model-routing-split",
+      "baselineLines": 554,
+      "baselineBytes": 20700,
+      "maxGrowthLines": 10,
+      "reason": "Extracted model routing policy tests; tracks the default budget exemption."
+    },
+    {
+      "id": "optimization-router-shadow",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow.rs",
+      "domain": "optimization-telemetry-router-shadow",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 1722,
+      "baselineBytes": 71391,
+      "maxGrowthLines": 10,
+      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
+    },
+    {
+      "id": "optimization-router-shadow-tests",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests.rs",
+      "domain": "optimization-telemetry-router-shadow-tests",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 890,
+      "baselineBytes": 35678,
+      "maxGrowthLines": 10,
+      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
+    },
+    {
+      "id": "optimization-model-routing-evidence",
+      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence.rs",
+      "domain": "optimization-telemetry-model-routing-evidence",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 722,
+      "baselineBytes": 29734,
+      "maxGrowthLines": 10,
+      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
     }
   ],
   "notes": [
     "P3.3 complete: legacy god files are under the default 450-line budget; P3.4 optimization files remain explicitly tracked.",
     "splitModules tracks extracted domains; check:god-file-splits validates module presence.",
     "Watchlist files exceed the default budget but are capped with growth ceilings.",
-    "Each watchlist entry tracks a baseline and maxGrowthLines; CI fails when a tracked file grows without an intentional baseline bump."
+    "Each watchlist entry tracks a baseline and maxGrowthLines; CI fails when a tracked file grows without an intentional baseline bump.",
+    "2026-12-28: optimization model_routing tests extracted (model_routing_tests.rs); pre-existing oversized telemetry_store submodules registered in watchlist at current size with 10-line growth caps."
   ]
 }

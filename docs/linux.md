@@ -29,14 +29,15 @@ shell.
 
 ```bash
 npm ci
-npm run build:linux            # deb + AppImage -> dist/linux/ + SHA256SUMS
+npm run build:linux            # deb + AppImage + rpm -> dist/linux/ + SHA256SUMS
 AI_SWITCHBOARD_LINUX_BUNDLES=deb npm run build:linux
 npm run check:linux-bundle     # contract + artifact inspection
 ```
 
 `scripts/build-linux.sh` runs `tauri build` with `src-tauri/tauri.linux.conf.json`,
-which disables the macOS-only Codex probe helper hook and targets `deb` and
-`appimage` with `src-tauri/linux/ai-switchboard.desktop` as the desktop entry.
+which disables the macOS-only Codex probe helper hook and targets `deb`,
+`appimage`, and `rpm` with `src-tauri/linux/ai-switchboard.desktop` as the
+desktop entry.
 
 ## Install
 
@@ -44,10 +45,27 @@ which disables the macOS-only Codex probe helper hook and targets `deb` and
 # System package (registers desktop entry, icons, and x-scheme-handler/headroom)
 sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
 
+# Fedora / RHEL family
+sudo dnf install ./dist/linux/AI-Switchboard-<version>-1.x86_64.rpm
+
 # Or per-user AppImage install (no root)
 ./scripts/install-linux.sh dist/linux/AI-Switchboard_<version>_amd64.AppImage
 ./scripts/install-linux.sh --uninstall
 ```
+
+### Optional GPG signing
+
+```bash
+LINUX_GPG_PRIVATE_KEY=/path/to/key.asc LINUX_ARTIFACT_GPG_KEY=<fingerprint> \
+  ./scripts/sign-linux-artifacts.sh dist/linux
+gpg --verify dist/linux/SHA256SUMS.asc dist/linux/SHA256SUMS
+(cd dist/linux && sha256sum -c SHA256SUMS)
+```
+
+Writes `<artifact>.asc` next to each deb/AppImage/rpm plus `SHA256SUMS.asc`. The
+release workflow runs the same script when the `LINUX_GPG_PRIVATE_KEY` secret
+and `LINUX_ARTIFACT_GPG_KEY` variable are configured; without them it skips
+signing and exits 0.
 
 ## Files and paths
 
@@ -59,7 +77,7 @@ sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
 | Login item | `~/.config/autostart/ai-switchboard.desktop` (written by the autostart plugin, `--autostart` argument) |
 | Secrets | Desktop Secret Service via `secret-tool` (`application=ai-switchboard`, `service`, `account`), fallback `~/.local/share/Mac AI Switchboard/config/secrets-linux/<service>/<account>` with 0700 dirs / 0600 files |
 | WebKitGTK data + cache | `~/.local/share/com.tarunagarwal.mac-ai-switchboard`, `~/.cache/com.tarunagarwal.mac-ai-switchboard` |
-| Installed binary (deb) | `/usr/bin/mac-ai-switchboard` |
+| Installed binary (deb/rpm) | `/usr/bin/mac-ai-switchboard` |
 | Desktop entry (deb) | `/usr/share/applications/AI Switchboard.desktop` |
 | Installed AppImage (user) | `~/.local/bin/ai-switchboard.AppImage` + `~/.local/share/applications/ai-switchboard.desktop` |
 
@@ -87,7 +105,7 @@ platforms. A future rename needs its own migration step in `storage.rs`.
 | Doctor | Shared checks plus Linux advisories: missing `xdg-open`, stale autostart entry | Supported |
 | Uninstall / Rollback Center | "login item" row removes `~/.config/autostart/ai-switchboard.desktop`; "app state" row removes autostart, WebKitGTK data/cache, logs, keyring entries; "managed storage" row removes runtime storage; `--print-managed-footprint` / `--uninstall-dry-run` report Linux XDG paths | Supported |
 | Updater | Disabled in the Linux bundle (`createUpdaterArtifacts: false`) until a Linux feed is signed | Not yet |
-| Code signing | None yet; `SHA256SUMS` is produced by `build-linux.sh` | Not yet |
+| Code signing | `SHA256SUMS` from `build-linux.sh`; optional GPG detached signatures via `scripts/sign-linux-artifacts.sh` (wired into `release-linux.yml`) | Optional |
 
 ## Trust and privacy
 

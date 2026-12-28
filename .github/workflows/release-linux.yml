@@ -80,13 +80,19 @@ jobs:
       - name: Verify Linux bundle contract and artifacts
         run: npm run check:linux-bundle -- --require-artifacts
 
+      - name: Sign Linux artifacts with GPG (optional)
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_ARTIFACT_GPG_KEY: ${{ vars.LINUX_ARTIFACT_GPG_KEY }}
+        run: ./scripts/sign-linux-artifacts.sh dist/linux
+
       - name: Build native switchboard CLI
         run: cargo build --locked --release --manifest-path crates/switchboard-cli/Cargo.toml
 
       - name: Stage release artifacts
         run: |
           mkdir -p release-artifacts
-          cp dist/linux/*.deb dist/linux/*.AppImage release-artifacts/ 2>/dev/null || true
+          cp dist/linux/*.deb dist/linux/*.AppImage dist/linux/*.rpm dist/linux/*.asc dist/linux/SHA256SUMS release-artifacts/ 2>/dev/null || true
           cp crates/switchboard-cli/target/release/switchboard switchboard-linux-${{ matrix.arch }} 2>/dev/null \
             || cp target/release/switchboard switchboard-linux-${{ matrix.arch }}
           cp switchboard-linux-${{ matrix.arch }} release-artifacts/

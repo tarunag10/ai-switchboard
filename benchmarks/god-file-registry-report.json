@@ -1,45 +1,105 @@
 {
-  "generatedAt": "2026-08-06T14:43:26.374Z",
+  "generatedAt": "2026-12-28T12:19:50.975Z",
   "defaultBudget": {
     "maxLines": 450,
     "maxBytes": 40960
   },
   "entries": [
     {
+      "id": "optimization-model-routing",
+      "path": "src-tauri/src/optimization/model_routing.rs",
+      "domain": "model-routing-policy-and-evidence",
+      "splitSlice": "P3.4-model-routing-split",
+      "baselineLines": 891,
+      "measuredLines": 891,
+      "growthLines": 0,
+      "lineCeiling": 901,
+      "withinGrowth": true,
+      "measuredBytes": 33582
+    },
+    {
+      "id": "optimization-telemetry-store",
+      "path": "src-tauri/src/optimization/telemetry_store.rs",
+      "domain": "optimization-telemetry-persistence",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 746,
+      "measuredLines": 451,
+      "growthLines": -295,
+      "lineCeiling": 747,
+      "withinGrowth": true,
+      "measuredBytes": 14910
+    },
+    {
+      "id": "optimization-telemetry-store-tests",
+      "path": "src-tauri/src/optimization/telemetry_store_tests.rs",
+      "domain": "optimization-telemetry-tests",
+      "splitSlice": "P3.4-telemetry-tests-split",
+      "baselineLines": 751,
+      "measuredLines": 751,
+      "growthLines": 0,
+      "lineCeiling": 761,
+      "withinGrowth": true,
+      "measuredBytes": 27747
+    },
+    {
       "id": "tray-app-controller",
       "path": "src/app/TrayApp.tsx",
       "domain": "desktop-shell",
-      "splitSlice": "P3.3",
-      "baselineLines": 5042,
-      "measuredLines": 4847,
-      "growthLines": -195,
-      "lineCeiling": 5192,
+      "splitSlice": "P3.3-watchlist",
+      "baselineLines": 3541,
+      "measuredLines": 3661,
+      "growthLines": 120,
+      "lineCeiling": 3691,
       "withinGrowth": true,
-      "measuredBytes": 164459
+      "measuredBytes": 122977
     },
     {
-      "id": "client-setup-apply",
-      "path": "src-tauri/src/client_setup_apply.rs",
-      "domain": "managed-client-routing",
-      "splitSlice": "P3.3",
-      "baselineLines": 1882,
-      "measuredLines": 1621,
-      "growthLines": -261,
-      "lineCeiling": 1982,
+      "id": "optimization-model-routing-tests",
+      "path": "src-tauri/src/optimization/model_routing_tests.rs",
+      "domain": "model-routing-policy-tests",
+      "splitSlice": "P3.4-model-routing-split",
+      "baselineLines": 554,
+      "measuredLines": 554,
+      "growthLines": 0,
+      "lineCeiling": 564,
       "withinGrowth": true,
-      "measuredBytes": 63263
+      "measuredBytes": 20700
     },
     {
-      "id": "optimization-dashboard",
-      "path": "src/components/OptimizationDashboard.tsx",
-      "domain": "compression-ui",
-      "splitSlice": "P3.3",
-      "baselineLines": 610,
-      "measuredLines": 129,
-      "growthLines": -481,
-      "lineCeiling": 660,
+      "id": "optimization-router-shadow",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow.rs",
+      "domain": "optimization-telemetry-router-shadow",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 1722,
+      "measuredLines": 1722,
+      "growthLines": 0,
+      "lineCeiling": 1732,
       "withinGrowth": true,
-      "measuredBytes": 4942
+      "measuredBytes": 71391
+    },
+    {
+      "id": "optimization-router-shadow-tests",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests.rs",
+      "domain": "optimization-telemetry-router-shadow-tests",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 890,
+      "measuredLines": 890,
+      "growthLines": 0,
+      "lineCeiling": 900,
+      "withinGrowth": true,
+      "measuredBytes": 35678
+    },
+    {
+      "id": "optimization-model-routing-evidence",
+      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence.rs",
+      "domain": "optimization-telemetry-model-routing-evidence",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 722,
+      "measuredLines": 722,
+      "growthLines": 0,
+      "lineCeiling": 732,
+      "withinGrowth": true,
+      "measuredBytes": 29734
     }
   ]
 }

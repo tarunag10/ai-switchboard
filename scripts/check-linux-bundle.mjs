@@ -53,7 +53,7 @@ if (checkFile("src-tauri/tauri.linux.conf.json")) {
     }
     const targets = config.bundle?.targets ?? [];
     const list = Array.isArray(targets) ? targets : [targets];
-    for (const target of ["deb", "appimage"]) {
+    for (const target of ["deb", "appimage", "rpm"]) {
       if (!list.includes(target)) {
         fail(`tauri.linux.conf.json bundle.targets is missing "${target}"`);
       }
@@ -121,6 +121,7 @@ const outDir = path.join(repoRoot, "dist", "linux");
 const candidateDirs = [outDir, path.join(repoRoot, "src-tauri", "target", "release", "bundle", "deb")];
 const debDirs = [outDir, path.join(repoRoot, "src-tauri", "target", "release", "bundle", "deb")];
 const appImageDirs = [outDir, path.join(repoRoot, "src-tauri", "target", "release", "bundle", "appimage")];
+const rpmDirs = [outDir, path.join(repoRoot, "src-tauri", "target", "release", "bundle", "rpm")];
 
 function findArtifacts(dirs, extension) {
   const byName = new Map();
@@ -141,8 +142,9 @@ function findArtifacts(dirs, extension) {
 
 const debs = findArtifacts(debDirs, ".deb");
 const appImages = findArtifacts(appImageDirs, ".appimage");
+const rpms = findArtifacts(rpmDirs, ".rpm");
 
-if (debs.length === 0 && appImages.length === 0) {
+if (debs.length === 0 && appImages.length === 0 && rpms.length === 0) {
   const message = `No Linux bundle artifacts found in ${candidateDirs.join(" or ")}`;
   if (requireArtifacts) {
     fail(message);
@@ -212,6 +214,23 @@ for (const appImage of appImages) {
     fail(`${path.basename(appImage)} does not start with an ELF header`);
   }
   notes.push(`appimage: ${path.basename(appImage)} ${sizeMb.toFixed(1)} MB`);
+}
+
+for (const rpm of rpms) {
+  assertArtifactVersion(rpm);
+  const stat = fs.statSync(rpm);
+  const sizeMb = stat.size / (1024 * 1024);
+  if (sizeMb < 10) {
+    fail(`${path.basename(rpm)} is only ${sizeMb.toFixed(1)} MB; expected a bundled app`);
+  }
+  const header = Buffer.alloc(4);
+  const fd = fs.openSync(rpm, "r");
+  fs.readSync(fd, header, 0, 4, 0);
+  fs.closeSync(fd);
+  if (header.toString("hex") !== "edabeedb") {
+    fail(`${path.basename(rpm)} does not start with the RPM lead magic`);
+  }
+  notes.push(`rpm: ${path.basename(rpm)} ${sizeMb.toFixed(1)} MB`);
 }
 
 // 6. Checksums, when the build script wrote them.
