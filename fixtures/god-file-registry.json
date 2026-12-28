@@ -24,30 +24,30 @@
       "path": "src-tauri/src/optimization/model_routing.rs",
       "domain": "model-routing-policy-and-evidence",
       "splitSlice": "P3.4-model-routing-split",
-      "baselineLines": 891,
-      "baselineBytes": 33582,
+      "baselineLines": 25,
+      "baselineBytes": 708,
       "maxGrowthLines": 10,
-      "reason": "Routing policy boundary; test module extracted to model_routing_tests.rs (P3.4-model-routing-split)."
+      "reason": "Routing policy facade; split into model_routing/{policy,evidence,routing,helpers}.rs (P3.4-model-routing-split)."
     },
     {
       "id": "optimization-telemetry-store",
       "path": "src-tauri/src/optimization/telemetry_store.rs",
       "domain": "optimization-telemetry-persistence",
       "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 746,
-      "baselineBytes": 27858,
+      "baselineLines": 342,
+      "baselineBytes": 10553,
       "maxGrowthLines": 1,
-      "reason": "Intentional persistence boundary retained while evidence validation and export storage are split."
+      "reason": "Persistence facade; schema/connection helpers split into telemetry_store/schema.rs (P3.4-telemetry-store-split)."
     },
     {
       "id": "optimization-telemetry-store-tests",
       "path": "src-tauri/src/optimization/telemetry_store_tests.rs",
       "domain": "optimization-telemetry-tests",
       "splitSlice": "P3.4-telemetry-tests-split",
-      "baselineLines": 751,
-      "baselineBytes": 27747,
+      "baselineLines": 13,
+      "baselineBytes": 371,
       "maxGrowthLines": 10,
-      "reason": "Test-only monolith retained temporarily while export, persistence, and corruption fixtures are separated; baseline reconciled 2026-12-28 (751 lines)."
+      "reason": "Test-only facade; store/evidence/export/metrics fixtures split into telemetry_store_tests/*.rs (P3.4-telemetry-tests-split)."
     }
   ],
   "splitModules": [
@@ -308,6 +308,144 @@
       "path": "src-tauri/src/optimization/model_routing_tests.rs",
       "parent": "optimization-model-routing",
       "domain": "model-routing-policy-tests"
+    },
+    {
+      "id": "optimization-model-routing-policy",
+      "path": "src-tauri/src/optimization/model_routing/policy.rs",
+      "parent": "optimization-model-routing",
+      "domain": "model-routing-policy"
+    },
+    {
+      "id": "optimization-model-routing-evidence-policy",
+      "path": "src-tauri/src/optimization/model_routing/evidence.rs",
+      "parent": "optimization-model-routing",
+      "domain": "model-routing-evidence-types"
+    },
+    {
+      "id": "optimization-model-routing-decision",
+      "path": "src-tauri/src/optimization/model_routing/routing.rs",
+      "parent": "optimization-model-routing",
+      "domain": "model-routing-decisions"
+    },
+    {
+      "id": "optimization-model-routing-helpers",
+      "path": "src-tauri/src/optimization/model_routing/helpers.rs",
+      "parent": "optimization-model-routing",
+      "domain": "model-routing-helpers"
+    },
+    {
+      "id": "optimization-model-routing-tests-routing",
+      "path": "src-tauri/src/optimization/model_routing_tests/routing.rs",
+      "parent": "optimization-model-routing-tests",
+      "domain": "model-routing-routing-tests"
+    },
+    {
+      "id": "optimization-model-routing-tests-evidence",
+      "path": "src-tauri/src/optimization/model_routing_tests/evidence.rs",
+      "parent": "optimization-model-routing-tests",
+      "domain": "model-routing-evidence-tests"
+    },
+    {
+      "id": "optimization-telemetry-schema",
+      "path": "src-tauri/src/optimization/telemetry_store/schema.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "telemetry-schema"
+    },
+    {
+      "id": "optimization-router-shadow-model",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/model.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-model-types"
+    },
+    {
+      "id": "optimization-router-shadow-completion",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/completion.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-completion-types"
+    },
+    {
+      "id": "optimization-router-shadow-support",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/support.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-support"
+    },
+    {
+      "id": "optimization-router-shadow-schema",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/schema.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-generation-schema"
+    },
+    {
+      "id": "optimization-router-shadow-decision-store",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/decision_store.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-write-store"
+    },
+    {
+      "id": "optimization-router-shadow-load",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow/load.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "router-shadow-read-store"
+    },
+    {
+      "id": "optimization-router-shadow-tests-canonical",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests/canonical.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "router-shadow-canonical-tests"
+    },
+    {
+      "id": "optimization-router-shadow-tests-store",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests/store.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "router-shadow-store-tests"
+    },
+    {
+      "id": "optimization-router-shadow-tests-completion",
+      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests/completion.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "router-shadow-completion-tests"
+    },
+    {
+      "id": "optimization-model-routing-evidence-store",
+      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence/evidence.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "model-routing-evidence-store"
+    },
+    {
+      "id": "optimization-model-routing-evidence-references",
+      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence/references.rs",
+      "parent": "optimization-telemetry-store",
+      "domain": "model-routing-evidence-references"
+    },
+    {
+      "id": "optimization-telemetry-tests-store",
+      "path": "src-tauri/src/optimization/telemetry_store_tests/store.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "telemetry-store-tests"
+    },
+    {
+      "id": "optimization-telemetry-tests-evidence",
+      "path": "src-tauri/src/optimization/telemetry_store_tests/evidence.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "telemetry-evidence-tests"
+    },
+    {
+      "id": "optimization-telemetry-tests-export",
+      "path": "src-tauri/src/optimization/telemetry_store_tests/export.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "telemetry-evidence-export-tests"
+    },
+    {
+      "id": "optimization-telemetry-tests-metrics",
+      "path": "src-tauri/src/optimization/telemetry_store_tests/metrics.rs",
+      "parent": "optimization-telemetry-tests",
+      "domain": "telemetry-metric-tests"
+    },
+    {
+      "id": "tray-runtime-health",
+      "path": "src/lib/trayRuntimeHealth.ts",
+      "parent": "tray-app-controller",
+      "domain": "tray-runtime-health"
     }
   ],
   "watchlist": [
@@ -319,47 +457,7 @@
       "baselineLines": 3541,
       "baselineBytes": 164459,
       "maxGrowthLines": 150,
-      "reason": "Tray app controller; further view wiring and onboarding extraction planned."
-    },
-    {
-      "id": "optimization-model-routing-tests",
-      "path": "src-tauri/src/optimization/model_routing_tests.rs",
-      "domain": "model-routing-policy-tests",
-      "splitSlice": "P3.4-model-routing-split",
-      "baselineLines": 554,
-      "baselineBytes": 20700,
-      "maxGrowthLines": 10,
-      "reason": "Extracted model routing policy tests; tracks the default budget exemption."
-    },
-    {
-      "id": "optimization-router-shadow",
-      "path": "src-tauri/src/optimization/telemetry_store/router_shadow.rs",
-      "domain": "optimization-telemetry-router-shadow",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 1722,
-      "baselineBytes": 71391,
-      "maxGrowthLines": 10,
-      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
-    },
-    {
-      "id": "optimization-router-shadow-tests",
-      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests.rs",
-      "domain": "optimization-telemetry-router-shadow-tests",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 890,
-      "baselineBytes": 35678,
-      "maxGrowthLines": 10,
-      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
-    },
-    {
-      "id": "optimization-model-routing-evidence",
-      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence.rs",
-      "domain": "optimization-telemetry-model-routing-evidence",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 722,
-      "baselineBytes": 29734,
-      "maxGrowthLines": 10,
-      "reason": "Pre-existing oversized telemetry submodule reconciled 2026-12-28; capped at current size until the telemetry store split slice lands."
+      "reason": "Tray app controller; runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts (3,661 -> 3,507 lines); further view wiring and onboarding extraction planned."
     }
   ],
   "notes": [
@@ -367,6 +465,8 @@
     "splitModules tracks extracted domains; check:god-file-splits validates module presence.",
     "Watchlist files exceed the default budget but are capped with growth ceilings.",
     "Each watchlist entry tracks a baseline and maxGrowthLines; CI fails when a tracked file grows without an intentional baseline bump.",
-    "2026-12-28: optimization model_routing tests extracted (model_routing_tests.rs); pre-existing oversized telemetry_store submodules registered in watchlist at current size with 10-line growth caps."
+    "2026-12-28: optimization model_routing tests extracted (model_routing_tests.rs); pre-existing oversized telemetry_store submodules registered in watchlist at current size with 10-line growth caps.",
+    "2026-12-28 P3.4 landed: model_routing, telemetry_store, telemetry_store_tests, router_shadow, router_shadow_tests and model_routing_evidence split into <=450-line submodules; god baselines re-based and the four optimization watchlist entries retired (TrayApp.tsx remains on the watchlist).",
+    "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines."
   ]
 }

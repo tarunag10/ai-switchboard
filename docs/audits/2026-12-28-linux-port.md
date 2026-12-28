@@ -174,3 +174,26 @@ Supporting test-infrastructure fixes landed with the pack:
   60/60 repetitions pass per test on Linux.
 - `src/lib/godFileRegistry.test.ts`: expectations updated for the reconciled
   registry (3 god files + 5 watchlist files = 8 tracked oversize paths).
+
+## 8. God-file split pass (P3.4 + first TrayApp slice)
+
+P3.4-model-routing-split / P3.4-telemetry-store-split / P3.4-telemetry-tests-split landed:
+
+| Facade | Before | After | Submodules |
+| --- | --- | --- | --- |
+| `optimization/model_routing.rs` | 891 | 25 | `model_routing/{policy 225, evidence 319, routing 211, helpers 132}` |
+| `optimization/model_routing_tests.rs` | 554 | 17 | `model_routing_tests/{routing 358, evidence 186}` |
+| `optimization/telemetry_store.rs` | 451 | 342 | `telemetry_store/schema.rs` 117 |
+| `optimization/telemetry_store_tests.rs` | 751 | 13 | `telemetry_store_tests/{store 122, evidence 181, export 367, metrics 78}` |
+| `optimization/telemetry_store/router_shadow.rs` | 1,722 | 222 | `router_shadow/{model 304, completion 422, schema 182, decision_store 257, load 260, support 99}` |
+| `optimization/telemetry_store/router_shadow_tests.rs` | 890 | 122 | `router_shadow_tests/{canonical 140, store 346, completion 289}` |
+| `optimization/telemetry_store/model_routing_evidence.rs` | 722 | 109 | `model_routing_evidence/{evidence 262, references 360}` |
+
+Verification: `cargo test --lib -- --test-threads=1` → 1,550 passed / 0 failed; optimization
+module filter 105 passed; registry/god-file/file-size-budget/repo-map/maintainability and
+13 governance checks green; report regenerated (`benchmarks/god-file-registry-report.json`).
+
+First `TrayApp.tsx` extraction (P3.3-watchlist): pure runtime-health + callout derivation
+moved to `src/lib/trayRuntimeHealth.ts` with `trayRuntimeHealth.test.ts` (7 tests);
+`TrayApp.tsx` 3,661 → 3,507 lines. Remaining `TrayApp.tsx`, `state.rs`, `tool_manager.rs`
+and `repo_intelligence.rs` splits are the next slices.

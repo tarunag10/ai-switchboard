@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:19:50.975Z",
+  "generatedAt": "2026-12-28T16:18:09.070Z",
   "defaultBudget": {
     "maxLines": 450,
     "maxBytes": 40960
@@ -10,36 +10,36 @@
       "path": "src-tauri/src/optimization/model_routing.rs",
       "domain": "model-routing-policy-and-evidence",
       "splitSlice": "P3.4-model-routing-split",
-      "baselineLines": 891,
-      "measuredLines": 891,
+      "baselineLines": 25,
+      "measuredLines": 25,
       "growthLines": 0,
-      "lineCeiling": 901,
+      "lineCeiling": 35,
       "withinGrowth": true,
-      "measuredBytes": 33582
+      "measuredBytes": 708
     },
     {
       "id": "optimization-telemetry-store",
       "path": "src-tauri/src/optimization/telemetry_store.rs",
       "domain": "optimization-telemetry-persistence",
       "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 746,
-      "measuredLines": 451,
-      "growthLines": -295,
-      "lineCeiling": 747,
+      "baselineLines": 342,
+      "measuredLines": 342,
+      "growthLines": 0,
+      "lineCeiling": 343,
       "withinGrowth": true,
-      "measuredBytes": 14910
+      "measuredBytes": 10553
     },
     {
       "id": "optimization-telemetry-store-tests",
       "path": "src-tauri/src/optimization/telemetry_store_tests.rs",
       "domain": "optimization-telemetry-tests",
       "splitSlice": "P3.4-telemetry-tests-split",
-      "baselineLines": 751,
-      "measuredLines": 751,
+      "baselineLines": 13,
+      "measuredLines": 13,
       "growthLines": 0,
-      "lineCeiling": 761,
+      "lineCeiling": 23,
       "withinGrowth": true,
-      "measuredBytes": 27747
+      "measuredBytes": 371
     },
     {
       "id": "tray-app-controller",
@@ -47,59 +47,11 @@
       "domain": "desktop-shell",
       "splitSlice": "P3.3-watchlist",
       "baselineLines": 3541,
-      "measuredLines": 3661,
-      "growthLines": 120,
+      "measuredLines": 3507,
+      "growthLines": -34,
       "lineCeiling": 3691,
       "withinGrowth": true,
-      "measuredBytes": 122977
-    },
-    {
-      "id": "optimization-model-routing-tests",
-      "path": "src-tauri/src/optimization/model_routing_tests.rs",
-      "domain": "model-routing-policy-tests",
-      "splitSlice": "P3.4-model-routing-split",
-      "baselineLines": 554,
-      "measuredLines": 554,
-      "growthLines": 0,
-      "lineCeiling": 564,
-      "withinGrowth": true,
-      "measuredBytes": 20700
-    },
-    {
-      "id": "optimization-router-shadow",
-      "path": "src-tauri/src/optimization/telemetry_store/router_shadow.rs",
-      "domain": "optimization-telemetry-router-shadow",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 1722,
-      "measuredLines": 1722,
-      "growthLines": 0,
-      "lineCeiling": 1732,
-      "withinGrowth": true,
-      "measuredBytes": 71391
-    },
-    {
-      "id": "optimization-router-shadow-tests",
-      "path": "src-tauri/src/optimization/telemetry_store/router_shadow_tests.rs",
-      "domain": "optimization-telemetry-router-shadow-tests",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 890,
-      "measuredLines": 890,
-      "growthLines": 0,
-      "lineCeiling": 900,
-      "withinGrowth": true,
-      "measuredBytes": 35678
-    },
-    {
-      "id": "optimization-model-routing-evidence",
-      "path": "src-tauri/src/optimization/telemetry_store/model_routing_evidence.rs",
-      "domain": "optimization-telemetry-model-routing-evidence",
-      "splitSlice": "P3.4-telemetry-store-split",
-      "baselineLines": 722,
-      "measuredLines": 722,
-      "growthLines": 0,
-      "lineCeiling": 732,
-      "withinGrowth": true,
-      "measuredBytes": 29734
+      "measuredBytes": 117790
     }
   ]
 }
