@@ -147,3 +147,30 @@ A read-only review subagent audited the diff; the actionable findings were fixed
 | aarch64 local build | Not possible on this x86_64 host without an aarch64 C cross-compiler: `rustup target add aarch64-unknown-linux-gnu` + `cargo check --target aarch64-unknown-linux-gnu` stops in `ring v0.17.14`'s build script (`CC` is host gcc; no clang present). CI builds natively on `ubuntu-22.04-arm` in `release-linux.yml`. |
 | Flaky launcher-chain test | `launcher_replacement_after_plan_validation_invalidates_the_plan` could see an identical identity when Linux reused the freed symlink inode within one timestamp tick; the replaced symlink now gets a deterministic mtime via `utimensat(AT_SYMLINK_NOFOLLOW)`. |
 | Still open | Linux updater feed (minisign key + endpoint; `createUpdaterArtifacts` stays false), Windows port, signed-release key material for the optional GPG step. |
+
+## 7. OSS feature pack (2026-12-28, third commit)
+
+Integrated the implementable suggestions from the OSS landscape report; see
+[../oss-features.md](../oss-features.md) for the feature-by-feature contract.
+Rust modules `request_log`, `provider_presets`, `provider_failover`,
+`mcp_registry`, `skills_inventory`, `usage_blocks`, `usage_export` and the
+`oss_commands` command set are registered in `lib.rs`; the desktop binary gained
+eight headless flags (`--print-request-log-summary`, `--export-request-log`,
+`--print-provider-presets`, `--print-provider-failover`, `--print-mcp-registry`,
+`--print-skills-inventory`, `--print-usage-blocks`, `--export-savings-ledger`);
+the Transport observations panel shows the backend summary and adds Copy
+JSON / Copy CSV actions.
+
+Supporting test-infrastructure fixes landed with the pack:
+
+- `src/test/setup.ts`: on Node ≥ 25 the runtime's experimental global
+  `localStorage` accessor shadows jsdom's Storage (vitest's jsdom env only
+  overrides allowlisted globals), so bare `localStorage` reads became
+  `undefined`. Setup now installs an in-memory `Storage` fallback only when
+  `globalThis.localStorage` is undefined (jsdom on Node 22 is untouched).
+- `codex_npm_macho_tests` / `codex_npm_launcher_chain_tests`: path-replacement
+  tests accept either fail-closed error (`FileChanged` / `ProbeIdentityMismatch`
+  or `RevalidationFailed` when the parent directory mtime ticks first);
+  60/60 repetitions pass per test on Linux.
+- `src/lib/godFileRegistry.test.ts`: expectations updated for the reconciled
+  registry (3 god files + 5 watchlist files = 8 tracked oversize paths).

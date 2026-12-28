@@ -113,6 +113,7 @@ mod lmcache_promotion_gate;
 mod local_mode;
 mod logging;
 mod managed_files;
+mod mcp_registry;
 mod memory_scrubber;
 mod message_logging;
 mod message_settings_commands;
@@ -122,6 +123,7 @@ mod optimization_addons_readiness;
 mod optimization_commands;
 mod optimization_engine;
 mod oss_capabilities;
+mod oss_commands;
 mod oss_harness_replay;
 mod plugin_promotion_gate;
 mod ponytail_bundled;
@@ -130,6 +132,8 @@ mod pricing;
 mod pricing_commands;
 mod process_runner;
 mod provider_billed_counterfactual;
+mod provider_failover;
+mod provider_presets;
 mod provider_upstream_profiles;
 mod proxy_intercept;
 mod proxy_session_auth;
@@ -138,6 +142,7 @@ mod repo_intelligence;
 mod repo_intelligence_commands;
 mod repo_map;
 mod repo_memory_commands;
+mod request_log;
 mod rollback_commands;
 mod route_plan;
 mod runtime_boot_validation;
@@ -149,6 +154,7 @@ mod runtime_probe;
 mod runtime_watchdog;
 mod semantic_cache;
 mod semantic_cache_experiment;
+mod skills_inventory;
 mod startup_error;
 mod state;
 mod storage;
@@ -161,6 +167,8 @@ mod transport_observations;
 mod tray_runtime;
 #[cfg(test)]
 mod tray_window;
+mod usage_blocks;
+mod usage_export;
 mod vllm_benchmark_adapter;
 mod workbench_kernel;
 
@@ -889,6 +897,18 @@ pub fn run() {
             activity_commands::get_headroom_request_counts_by_agent,
             optimization_commands::get_optimization_snapshot,
             optimization_commands::get_transport_observations,
+            oss_commands::get_request_log_summary,
+            oss_commands::export_request_log,
+            oss_commands::get_provider_presets,
+            oss_commands::get_provider_failover_policy,
+            oss_commands::save_provider_failover_policy,
+            oss_commands::preview_provider_failover_plan,
+            oss_commands::get_mcp_registry_snapshot,
+            oss_commands::get_skills_prompts_inventory,
+            oss_commands::get_usage_block_snapshot,
+            oss_commands::get_usage_alert_settings,
+            oss_commands::save_usage_alert_settings,
+            oss_commands::export_savings_ledger,
             oss_harness_replay::replay_redacted_route_events,
             oss_harness_replay::list_oss_harness_replay_references,
             oss_harness_replay::resolve_oss_harness_replay_reference,

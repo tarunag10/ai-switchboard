@@ -107,6 +107,24 @@ platforms. A future rename needs its own migration step in `storage.rs`.
 | Updater | Disabled in the Linux bundle (`createUpdaterArtifacts: false`) until a Linux feed is signed | Not yet |
 | Code signing | `SHA256SUMS` from `build-linux.sh`; optional GPG detached signatures via `scripts/sign-linux-artifacts.sh` (wired into `release-linux.yml`) | Optional |
 
+## Headless CLI exports
+
+The desktop binary answers a few headless flags without opening a window (useful
+for scripts and CI smoke tests):
+
+```bash
+mac-ai-switchboard --print-request-log-summary
+mac-ai-switchboard --export-request-log csv        # json | jsonl | csv
+mac-ai-switchboard --print-provider-presets
+mac-ai-switchboard --print-provider-failover
+mac-ai-switchboard --print-mcp-registry
+mac-ai-switchboard --print-skills-inventory
+mac-ai-switchboard --print-usage-blocks
+mac-ai-switchboard --export-savings-ledger json    # json | csv
+```
+
+See [oss-features.md](oss-features.md) for what each command returns.
+
 ## Trust and privacy
 
 Same local-first boundary as macOS: no new remote destinations, provider

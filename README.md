@@ -45,6 +45,7 @@ Visible docs:
 - [Repo map](docs/repo-map/README.md)
 - [Repo map compact context](docs/repo-map/COMPACT_CONTEXT.md)
 - [Linux desktop](docs/linux.md)
+- [OSS-inspired features](docs/oss-features.md)
 - [Repository audit (2026-12-28)](docs/audits/2026-12-28-repo-audit.md)
 - [Open-source landscape and suggestions (2026-12-28)](docs/audits/2026-12-28-oss-landscape.md)
 - [Linux port implementation and evidence (2026-12-28)](docs/audits/2026-12-28-linux-port.md)
@@ -338,7 +339,7 @@ src/lib/managedChanges.ts Rollback Center inventory, dry-run, and execution-prev
 src/lib/savingsCalculator.ts Savings ledger display helpers
 src-tauri/src/insights.rs    Local recommendations
 src-tauri/src/runtime_distribution.rs Pinned Python/Headroom/RTK artifacts per platform (macOS + Linux)
-src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage, desktop entry, no macOS probe hook)
+src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage/rpm, desktop entry, no macOS probe hook)
 src-tauri/linux/ai-switchboard.desktop Linux desktop entry template (incl. headroom:// deep link)
 scripts/build-linux.sh       Linux deb/AppImage/rpm build + SHA256SUMS into dist/linux/
 scripts/sign-linux-artifacts.sh Optional GPG detached signatures for Linux artifacts
@@ -346,7 +347,15 @@ scripts/install-linux.sh     Per-user AppImage installer / uninstaller
 scripts/check-linux-bundle.mjs Linux packaging contract + artifact gate
 scripts/                     Release, smoke, repo-intelligence, and validation helpers
 docs/                        Architecture, install, release, troubleshooting docs
+src-tauri/src/request_log.rs Request log summary + JSON/JSONL/CSV export
+src-tauri/src/provider_presets.rs Provider preset catalogue
+src-tauri/src/provider_failover.rs Failover chain + credential-pool planner
+src-tauri/src/mcp_registry.rs Read-only redacted MCP server registry
+src-tauri/src/skills_inventory.rs Skills/commands/prompts inventory
+src-tauri/src/usage_blocks.rs Rolling 5-hour usage blocks + alerts
+src-tauri/src/usage_export.rs Savings ledger CSV/JSON export
 docs/audits/                 Repo audit, open-source landscape, Linux port evidence
+docs/oss-features.md         OSS-inspired feature pack: surfaces, behaviour, deferrals
 research/                    Tool compatibility and planning notes
 ```
 

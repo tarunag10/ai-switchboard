@@ -33,7 +33,17 @@ describe("godFileRegistry", () => {
     expect(watchlistRegistryPaths()).not.toContain(
       "src/components/OptimizationDashboard.tsx",
     );
-    expect(trackedOversizeRegistryPaths()).toHaveLength(4);
+    expect(watchlistRegistryPaths()).toEqual(
+      expect.arrayContaining([
+        "src-tauri/src/optimization/model_routing_tests.rs",
+        "src-tauri/src/optimization/telemetry_store/router_shadow.rs",
+        "src-tauri/src/optimization/telemetry_store/router_shadow_tests.rs",
+        "src-tauri/src/optimization/telemetry_store/model_routing_evidence.rs",
+      ]),
+    );
+    // 3 registered god files + 5 watchlist files (TrayApp + the four
+    // optimization modules above).
+    expect(trackedOversizeRegistryPaths()).toHaveLength(8);
   });
 
   it("tracks split modules from the god-file program", () => {

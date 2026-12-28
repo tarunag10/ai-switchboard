@@ -146,12 +146,20 @@ fn path_replacement_after_open_cannot_rebind_the_original_descriptor() {
             }
         },
     );
-    assert!(matches!(
-        result,
-        Err(CodexNpmMachOCollectionError::Filesystem(
-            super::codex_npm_fs::CodexNpmFsError::FileChanged
-        ))
-    ));
+    // Fail closed: the leaf identity check reports FileChanged, while the
+    // directory-chain revalidation reports RevalidationFailed whenever the
+    // replacement also advanced the parent directory's mtime tick. Both are
+    // acceptable refusals to hash a replaced path.
+    assert!(
+        matches!(
+            result,
+            Err(CodexNpmMachOCollectionError::Filesystem(
+                super::codex_npm_fs::CodexNpmFsError::FileChanged
+                    | super::codex_npm_fs::CodexNpmFsError::RevalidationFailed
+            ))
+        ),
+        "expected a fail-closed identity error, got {result:?}"
+    );
 }
 
 #[test]
