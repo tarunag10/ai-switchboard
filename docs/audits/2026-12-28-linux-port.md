@@ -203,3 +203,8 @@ modules under `src-tauri/src/state/` (`app_state_core` 291, `app_state_upgrade` 
 `app_state_runtime` 281, `app_state_cache` 375, `app_state_savings` 120, `app_state_pricing`
 441) and the 86-test inline module moved to `src-tauri/src/state_tests.rs` (registered as
 `#[path]` tests module). 78 state tests pass.
+
+Third slice (tool_manager.rs): 5,091 → 621 lines with six `impl ToolManager` modules under
+`src-tauri/src/tool_manager/` (`impl_core` 364, `impl_bootstrap` 424, `impl_upgrade` 405,
+`impl_recovery` 403, `impl_inplace` 430, `impl_mcp` 231) and the 105-test inline module
+moved to `src-tauri/src/tool_manager_tests.rs`. 105 tool-manager tests pass.

@@ -488,6 +488,48 @@
       "path": "src-tauri/src/state_tests.rs",
       "parent": "state",
       "domain": "app-state-tests"
+    },
+    {
+      "id": "tool-manager-impl-core",
+      "path": "src-tauri/src/tool_manager/impl_core.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-core"
+    },
+    {
+      "id": "tool-manager-impl-bootstrap",
+      "path": "src-tauri/src/tool_manager/impl_bootstrap.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-bootstrap"
+    },
+    {
+      "id": "tool-manager-impl-upgrade",
+      "path": "src-tauri/src/tool_manager/impl_upgrade.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-upgrade"
+    },
+    {
+      "id": "tool-manager-impl-recovery",
+      "path": "src-tauri/src/tool_manager/impl_recovery.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-recovery"
+    },
+    {
+      "id": "tool-manager-impl-inplace",
+      "path": "src-tauri/src/tool_manager/impl_inplace.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-inplace-upgrade"
+    },
+    {
+      "id": "tool-manager-impl-mcp",
+      "path": "src-tauri/src/tool_manager/impl_mcp.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-mcp"
+    },
+    {
+      "id": "tool-manager-tests",
+      "path": "src-tauri/src/tool_manager_tests.rs",
+      "parent": "tool-manager",
+      "domain": "tool-manager-tests"
     }
   ],
   "watchlist": [
@@ -510,6 +552,7 @@
     "2026-12-28: optimization model_routing tests extracted (model_routing_tests.rs); pre-existing oversized telemetry_store submodules registered in watchlist at current size with 10-line growth caps.",
     "2026-12-28 P3.4 landed: model_routing, telemetry_store, telemetry_store_tests, router_shadow, router_shadow_tests and model_routing_evidence split into <=450-line submodules; god baselines re-based and the four optimization watchlist entries retired (TrayApp.tsx remains on the watchlist).",
     "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines.",
-    "2026-12-28 state.rs split: 5,179 lines -> 527-line module + six impl AppState modules (state/app_state_{core,upgrade,runtime,cache,savings,pricing}.rs, <=556 lines) and state_tests.rs (86 test fns)."
+    "2026-12-28 state.rs split: 5,179 lines -> 527-line module + six impl AppState modules (state/app_state_{core,upgrade,runtime,cache,savings,pricing}.rs, <=556 lines) and state_tests.rs (86 test fns).",
+    "2026-12-28 tool_manager.rs split: 5,091 -> 621 lines + six impl ToolManager modules (tool_manager/impl_{core,bootstrap,upgrade,recovery,inplace,mcp}.rs, <=430 lines) and tool_manager_tests.rs (105 tests)."
   ]
 }
