@@ -115,3 +115,24 @@ describe("compressionDashboard", () => {
     expect(overview.sources.some((row) => row.id === "headroom-history")).toBe(false);
   });
 });
+
+it("attributes current daily RTK measurements rather than lifetime history, and marks cache replay estimates", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const overview = buildCompressionDashboardOverview({
+    runtimeStatus: { rtk: { totalSaved: 500, daily: [{ date: today, savedTokens: 17 }] } } as never,
+    semanticCache: { enabled: false, hits: 1, misses: 1 },
+    dashboard: baseDashboard as never,
+    contentClass: { toolResultTokens: 2, historyTokens: 3, userMessageTokens: 4 } as never,
+  });
+  expect(overview.sources.find(x => x.id === "rtk")?.tokensSaved).toBe(17);
+  expect(overview.sources.find(x => x.id === "cache")?.detail).toContain("1 cache hit, 1 miss");
+  expect(overview.sources.find(x => x.id === "headroom")?.confidence).toBe("estimated");
+  expect(overview.sources.filter(x => x.id.startsWith("headroom-")).map(x => x.tokensSaved)).toEqual([2,3,4]);
+});
+it("uses explicit RTK stats over history and gives an enabled unused cache no measured savings", () => {
+  const overview = buildCompressionDashboardOverview({
+    rtkToday: { savedTokens: 13 } as never, semanticCache: { enabled: true, hits: 0, misses: 0 }
+  });
+  expect(overview.sources.find(x => x.id === "rtk")?.tokensSaved).toBe(13);
+  expect(overview.sources.find(x => x.id === "cache")).toMatchObject({tokensSaved: null, confidence: "estimated"});
+});

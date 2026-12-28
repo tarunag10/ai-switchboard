@@ -14,9 +14,20 @@ benchmarks
 docs/*
 !docs/repo-map/
 !docs/repo-map/repo-map.json
-fixtures
+# The web TypeScript build imports these four public, repository-tracked
+# metadata fixtures and one synthetic graph fixture. Keep other fixtures excluded.
+fixtures/*
+!fixtures/chonkify-provenance-evidence.json
+!fixtures/chonkify-wrong-omission-fixtures.json
+!fixtures/god-file-registry.json
+!fixtures/pxpipe-promotion-evidence.json
 research
-tests
+tests/*
+!tests/fixtures/
+tests/fixtures/*
+!tests/fixtures/repo-intelligence/
+tests/fixtures/repo-intelligence/*
+!tests/fixtures/repo-intelligence/golden-js-graph.json
 *.db
 *.sqlite
 *.sqlite3
