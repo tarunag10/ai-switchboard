@@ -263,7 +263,23 @@ mod tests {
     fn managed_connector_labels_require_complete_lifecycle_fixture_proof() {
         let catalog = parse_connector_lifecycle_fixture_catalog(CONNECTOR_LIFECYCLE_FIXTURES_JSON)
             .expect("valid fixture catalog");
-        let adapter_tests = include_str!("client_adapters_tests.rs");
+        let adapter_tests = [
+            include_str!("client_adapters_tests.rs"),
+            include_str!("client_adapters_tests/part1.rs"),
+            include_str!("client_adapters_tests/part2.rs"),
+            include_str!("client_adapters_tests/part3.rs"),
+            include_str!("client_adapters_tests/part4.rs"),
+            include_str!("client_adapters_tests/part5.rs"),
+            include_str!("client_adapters_tests/part6.rs"),
+            include_str!("client_adapters_tests/part7.rs"),
+            include_str!("client_adapters_tests/part8.rs"),
+            include_str!("client_adapters_tests/part9.rs"),
+            include_str!("client_adapters_tests/part10.rs"),
+            include_str!("client_adapters_tests/part11.rs"),
+            include_str!("client_adapters_tests/part12.rs"),
+            include_str!("client_adapters_tests/part13.rs"),
+        ]
+        .concat();
 
         for fixture in &catalog.connectors {
             for proof in fixture.stages.values().flatten() {

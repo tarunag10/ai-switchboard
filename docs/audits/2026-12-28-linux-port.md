@@ -208,3 +208,13 @@ Third slice (tool_manager.rs): 5,091 → 621 lines with six `impl ToolManager` m
 `src-tauri/src/tool_manager/` (`impl_core` 364, `impl_bootstrap` 424, `impl_upgrade` 405,
 `impl_recovery` 403, `impl_inplace` 430, `impl_mcp` 231) and the 105-test inline module
 moved to `src-tauri/src/tool_manager_tests.rs`. 105 tool-manager tests pass.
+
+Fourth slice (repo_intelligence, pricing, lib, client_adapters_tests):
+`repo_intelligence.rs` 6,172 → 314 + 10 modules (`config_readiness`, `responses`,
+`index_metadata`, `index_build`, `symbols`, `edges`, `import_bindings`, `references`,
+`specifiers`, `graph_hubs`, ≤426) + `repo_intelligence_tests/*` 6 modules;
+`pricing.rs` 4,658 → 207 + `pricing/{identity,plans,remote_account,pricing_gate,profile_parse,http}.rs`
+(≤430) + `pricing_tests/*` 6 modules; `lib.rs` 4,140 → 760 + `runtime_helpers.rs` (315),
+`tray_setup.rs` (453), `lib_tests/*` 6 modules (126 tests); `client_adapters_tests.rs`
+5,248 → 250 + `client_adapters_tests/part1..13.rs` (119 tests; `client_connector_status`
+proof check now concatenates the parts). Repo-intelligence tests 50 pass, pricing 95 pass.

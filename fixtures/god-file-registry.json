@@ -530,6 +530,318 @@
       "path": "src-tauri/src/tool_manager_tests.rs",
       "parent": "tool-manager",
       "domain": "tool-manager-tests"
+    },
+    {
+      "id": "repo-intelligence-config-readiness",
+      "path": "src-tauri/src/repo_intelligence/config_readiness.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-config-readiness"
+    },
+    {
+      "id": "repo-intelligence-edges",
+      "path": "src-tauri/src/repo_intelligence/edges.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-edges"
+    },
+    {
+      "id": "repo-intelligence-graph-hubs",
+      "path": "src-tauri/src/repo_intelligence/graph_hubs.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-graph-hubs"
+    },
+    {
+      "id": "repo-intelligence-import-bindings",
+      "path": "src-tauri/src/repo_intelligence/import_bindings.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-import-bindings"
+    },
+    {
+      "id": "repo-intelligence-index-build",
+      "path": "src-tauri/src/repo_intelligence/index_build.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-index-build"
+    },
+    {
+      "id": "repo-intelligence-index-metadata",
+      "path": "src-tauri/src/repo_intelligence/index_metadata.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-index-metadata"
+    },
+    {
+      "id": "repo-intelligence-references",
+      "path": "src-tauri/src/repo_intelligence/references.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-references"
+    },
+    {
+      "id": "repo-intelligence-responses",
+      "path": "src-tauri/src/repo_intelligence/responses.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-responses"
+    },
+    {
+      "id": "repo-intelligence-specifiers",
+      "path": "src-tauri/src/repo_intelligence/specifiers.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-specifiers"
+    },
+    {
+      "id": "repo-intelligence-symbols",
+      "path": "src-tauri/src/repo_intelligence/symbols.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-symbols"
+    },
+    {
+      "id": "repo-intelligence-tests",
+      "path": "src-tauri/src/repo_intelligence_tests.rs",
+      "parent": "repo-intelligence",
+      "domain": "repo-intelligence-tests"
+    },
+    {
+      "id": "repo-intelligence-tests-classify-and-packs",
+      "path": "src-tauri/src/repo_intelligence_tests/classify_and_packs.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-classify-and-packs"
+    },
+    {
+      "id": "repo-intelligence-tests-graph-and-edges",
+      "path": "src-tauri/src/repo_intelligence_tests/graph_and_edges.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-graph-and-edges"
+    },
+    {
+      "id": "repo-intelligence-tests-handoff-and-responses",
+      "path": "src-tauri/src/repo_intelligence_tests/handoff_and_responses.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-handoff-and-responses"
+    },
+    {
+      "id": "repo-intelligence-tests-imports-and-specifiers",
+      "path": "src-tauri/src/repo_intelligence_tests/imports_and_specifiers.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-imports-and-specifiers"
+    },
+    {
+      "id": "repo-intelligence-tests-misc",
+      "path": "src-tauri/src/repo_intelligence_tests/misc.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-misc"
+    },
+    {
+      "id": "repo-intelligence-tests-symbols",
+      "path": "src-tauri/src/repo_intelligence_tests/symbols.rs",
+      "parent": "repo-intelligence-tests",
+      "domain": "repo-intelligence-tests-symbols"
+    },
+    {
+      "id": "pricing-http",
+      "path": "src-tauri/src/pricing/http.rs",
+      "parent": "pricing",
+      "domain": "pricing-http"
+    },
+    {
+      "id": "pricing-identity",
+      "path": "src-tauri/src/pricing/identity.rs",
+      "parent": "pricing",
+      "domain": "pricing-identity"
+    },
+    {
+      "id": "pricing-plans",
+      "path": "src-tauri/src/pricing/plans.rs",
+      "parent": "pricing",
+      "domain": "pricing-plans"
+    },
+    {
+      "id": "pricing-pricing-gate",
+      "path": "src-tauri/src/pricing/pricing_gate.rs",
+      "parent": "pricing",
+      "domain": "pricing-pricing-gate"
+    },
+    {
+      "id": "pricing-profile-parse",
+      "path": "src-tauri/src/pricing/profile_parse.rs",
+      "parent": "pricing",
+      "domain": "pricing-profile-parse"
+    },
+    {
+      "id": "pricing-remote-account",
+      "path": "src-tauri/src/pricing/remote_account.rs",
+      "parent": "pricing",
+      "domain": "pricing-remote-account"
+    },
+    {
+      "id": "pricing-tests",
+      "path": "src-tauri/src/pricing_tests.rs",
+      "parent": "pricing",
+      "domain": "pricing-tests"
+    },
+    {
+      "id": "pricing-tests-part1",
+      "path": "src-tauri/src/pricing_tests/part1.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part1"
+    },
+    {
+      "id": "pricing-tests-part2",
+      "path": "src-tauri/src/pricing_tests/part2.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part2"
+    },
+    {
+      "id": "pricing-tests-part3",
+      "path": "src-tauri/src/pricing_tests/part3.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part3"
+    },
+    {
+      "id": "pricing-tests-part4",
+      "path": "src-tauri/src/pricing_tests/part4.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part4"
+    },
+    {
+      "id": "pricing-tests-part5",
+      "path": "src-tauri/src/pricing_tests/part5.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part5"
+    },
+    {
+      "id": "pricing-tests-part6",
+      "path": "src-tauri/src/pricing_tests/part6.rs",
+      "parent": "pricing-tests",
+      "domain": "pricing-tests-part6"
+    },
+    {
+      "id": "lib-runtime-helpers",
+      "path": "src-tauri/src/runtime_helpers.rs",
+      "parent": "lib",
+      "domain": "lib-runtime-helpers"
+    },
+    {
+      "id": "lib-tray-setup",
+      "path": "src-tauri/src/tray_setup.rs",
+      "parent": "lib",
+      "domain": "lib-tray-setup"
+    },
+    {
+      "id": "lib-tests",
+      "path": "src-tauri/src/lib_tests.rs",
+      "parent": "lib",
+      "domain": "lib-tests"
+    },
+    {
+      "id": "lib-tests-part1",
+      "path": "src-tauri/src/lib_tests/part1.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part1"
+    },
+    {
+      "id": "lib-tests-part2",
+      "path": "src-tauri/src/lib_tests/part2.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part2"
+    },
+    {
+      "id": "lib-tests-part3",
+      "path": "src-tauri/src/lib_tests/part3.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part3"
+    },
+    {
+      "id": "lib-tests-part4",
+      "path": "src-tauri/src/lib_tests/part4.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part4"
+    },
+    {
+      "id": "lib-tests-part5",
+      "path": "src-tauri/src/lib_tests/part5.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part5"
+    },
+    {
+      "id": "lib-tests-part6",
+      "path": "src-tauri/src/lib_tests/part6.rs",
+      "parent": "lib-tests",
+      "domain": "lib-tests-part6"
+    },
+    {
+      "id": "client-adapters-tests-part1",
+      "path": "src-tauri/src/client_adapters_tests/part1.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part1"
+    },
+    {
+      "id": "client-adapters-tests-part10",
+      "path": "src-tauri/src/client_adapters_tests/part10.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part10"
+    },
+    {
+      "id": "client-adapters-tests-part11",
+      "path": "src-tauri/src/client_adapters_tests/part11.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part11"
+    },
+    {
+      "id": "client-adapters-tests-part12",
+      "path": "src-tauri/src/client_adapters_tests/part12.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part12"
+    },
+    {
+      "id": "client-adapters-tests-part13",
+      "path": "src-tauri/src/client_adapters_tests/part13.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part13"
+    },
+    {
+      "id": "client-adapters-tests-part2",
+      "path": "src-tauri/src/client_adapters_tests/part2.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part2"
+    },
+    {
+      "id": "client-adapters-tests-part3",
+      "path": "src-tauri/src/client_adapters_tests/part3.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part3"
+    },
+    {
+      "id": "client-adapters-tests-part4",
+      "path": "src-tauri/src/client_adapters_tests/part4.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part4"
+    },
+    {
+      "id": "client-adapters-tests-part5",
+      "path": "src-tauri/src/client_adapters_tests/part5.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part5"
+    },
+    {
+      "id": "client-adapters-tests-part6",
+      "path": "src-tauri/src/client_adapters_tests/part6.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part6"
+    },
+    {
+      "id": "client-adapters-tests-part7",
+      "path": "src-tauri/src/client_adapters_tests/part7.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part7"
+    },
+    {
+      "id": "client-adapters-tests-part8",
+      "path": "src-tauri/src/client_adapters_tests/part8.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part8"
+    },
+    {
+      "id": "client-adapters-tests-part9",
+      "path": "src-tauri/src/client_adapters_tests/part9.rs",
+      "parent": "client-adapters-tests",
+      "domain": "client-adapters-tests-part9"
     }
   ],
   "watchlist": [
@@ -553,6 +865,7 @@
     "2026-12-28 P3.4 landed: model_routing, telemetry_store, telemetry_store_tests, router_shadow, router_shadow_tests and model_routing_evidence split into <=450-line submodules; god baselines re-based and the four optimization watchlist entries retired (TrayApp.tsx remains on the watchlist).",
     "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines.",
     "2026-12-28 state.rs split: 5,179 lines -> 527-line module + six impl AppState modules (state/app_state_{core,upgrade,runtime,cache,savings,pricing}.rs, <=556 lines) and state_tests.rs (86 test fns).",
-    "2026-12-28 tool_manager.rs split: 5,091 -> 621 lines + six impl ToolManager modules (tool_manager/impl_{core,bootstrap,upgrade,recovery,inplace,mcp}.rs, <=430 lines) and tool_manager_tests.rs (105 tests)."
+    "2026-12-28 tool_manager.rs split: 5,091 -> 621 lines + six impl ToolManager modules (tool_manager/impl_{core,bootstrap,upgrade,recovery,inplace,mcp}.rs, <=430 lines) and tool_manager_tests.rs (105 tests).",
+    "2026-12-28 god-file pass 2: repo_intelligence.rs 6,172 -> 314 lines + 10 submodules (<=426) with repo_intelligence_tests/* (6 modules); pricing.rs 4,658 -> 207 + pricing/{identity,plans,remote_account,pricing_gate,profile_parse,http}.rs (<=430) with pricing_tests/*; lib.rs 4,140 -> 760 + runtime_helpers.rs, tray_setup.rs, lib_tests/* (6 modules); client_adapters_tests.rs 5,248 -> 250 + client_adapters_tests/part1..13.rs."
   ]
 }
