@@ -14,7 +14,7 @@ For the latest published release:
 4. On first launch, approve the local runtime install. The app downloads a self-contained Python runtime and managed tools into `~/Library/Application Support/Mac AI Switchboard`.
 5. Choose **Full optimization**, **Headroom only**, **RTK only**, or **Off mode**.
 
-Public download copy should identify the exact version and link to its GitHub Release. Do not call the website-hosted `0.0.2` candidate the current release until its source commit and macOS checks are recorded. See [feature availability](feature-availability.md) for what may be claimed about each build.
+Public download copy should use the label **Download AI Switchboard for Mac**, identify the exact version and link to its GitHub Release. The `Mac-AI-Switchboard_<version>.dmg` naming pattern is illustrative; use the actual signed release asset filename, including architecture and signing suffixes where present, and keep the compatibility note visible for the legacy bundle name. Do not call the website-hosted `0.0.2` candidate the current release until its source commit and macOS checks are recorded. See [feature availability](feature-availability.md) for what may be claimed about each build.
 
 ## Website-hosted 0.0.2 candidate
 
@@ -22,7 +22,7 @@ The website repository contains `Mac-AI-Switchboard_0.0.2-signed-notarized-aarch
 
 ## Current Source Install
 
-Until a signed DMG is published:
+To test the current source independently of a published signed DMG:
 
 ```bash
 git clone https://github.com/tarunag10/ai-switchboard.git

@@ -32,8 +32,8 @@ const GRANTED: &str = "granted";
 const EXPIRED: &str = "expired";
 const REVOKED: &str = "revoked";
 
-pub use switchboard_core::process_grant::WorkbenchProcessStartGrant;
 pub(crate) use switchboard_core::process_grant::process_start_grant_digest;
+pub use switchboard_core::process_grant::WorkbenchProcessStartGrant;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

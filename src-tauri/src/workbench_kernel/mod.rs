@@ -45,6 +45,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use switchboard_runtime::PortableRuntime;
 
+use self::runtime_time::utc_from_runtime_clock;
 use adapter_readiness::all_adapter_readiness;
 pub use adapter_readiness::{WorkbenchAdapterCommandReadiness, WorkbenchAdapterReadiness};
 use capability_grant::{
@@ -54,7 +55,6 @@ pub use capability_grant::{WorkbenchProcessStartGrantPolicy, WorkbenchProcessSta
 pub use events::WorkbenchSessionAction;
 use presets::{all_workbench_plan_presets, WorkbenchPlanPreset};
 use process_eligibility::derive_admission_eligibility;
-use self::runtime_time::utc_from_runtime_clock;
 pub use process_eligibility::{
     WorkbenchAdmissionEligibilityInput, WorkbenchAdmissionEligibilitySnapshot,
 };

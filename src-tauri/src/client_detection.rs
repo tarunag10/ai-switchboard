@@ -1037,3 +1037,7 @@ fn windows_pathext_for(platform: ExecutableSearchPlatform) -> Option<String> {
     }
     std::env::var_os("PATHEXT").map(|value| value.to_string_lossy().into_owned())
 }
+
+#[cfg(test)]
+#[path = "client_detection_tests.rs"]
+mod tests;

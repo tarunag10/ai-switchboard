@@ -150,7 +150,10 @@ mod tests {
                 entry.upstream_repo.is_some(),
                 kind != EndpointKind::OpenAiCompatible
             );
-            assert_eq!(entry.pinned_revision.is_some(), entry.upstream_repo.is_some());
+            assert_eq!(
+                entry.pinned_revision.is_some(),
+                entry.upstream_repo.is_some()
+            );
             assert!(!entry.license_spdx.is_empty());
         }
     }
@@ -171,16 +174,13 @@ mod tests {
             "bench",
         )
         .unwrap();
-        assert_eq!(vllm.compatibility_source, EndpointKind::Vllm.pinned_source());
+        assert_eq!(
+            vllm.compatibility_source,
+            EndpointKind::Vllm.pinned_source()
+        );
 
-        let sglang = SglangEndpoint::new(
-            "id",
-            "label",
-            "http://127.0.0.1:30000/v1",
-            "model",
-            None,
-        )
-        .unwrap();
+        let sglang =
+            SglangEndpoint::new("id", "label", "http://127.0.0.1:30000/v1", "model", None).unwrap();
         assert_eq!(
             sglang.compatibility_source,
             EndpointKind::Sglang.pinned_source()

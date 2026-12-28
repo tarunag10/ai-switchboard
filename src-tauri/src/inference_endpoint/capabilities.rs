@@ -281,10 +281,7 @@ mod tests {
         );
         let vllm = NormalizedRuntimeCapabilities::vllm(&endpoint);
         assert_eq!(vllm.parallelism.state, CapabilityState::Supported);
-        assert_eq!(
-            vllm.tool_calling.state,
-            capabilities.tool_calling.state
-        );
+        assert_eq!(vllm.tool_calling.state, capabilities.tool_calling.state);
     }
 
     #[test]
