@@ -22,6 +22,8 @@
     "build": "tsc && vite build",
     "build:mac:dmg": "./scripts/build-macos-dmg.sh",
     "build:mac:local-install": "./scripts/build-install-local-dmg.sh",
+    "build:linux": "./scripts/build-linux.sh",
+    "check:linux-bundle": "node scripts/check-linux-bundle.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",

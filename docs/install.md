@@ -6,6 +6,8 @@ The app is local-first, not offline-only. Claude, OpenAI, and other model calls 
 
 ## Recommended User Install
 
+Public download copy should read **Download AI Switchboard for Mac** and link to the exact GitHub Release. Keep the compatibility note visible next to any raw asset filename: release DMGs may still be named `Mac-AI-Switchboard_<version>.dmg` until the updater, smoke-test, and install automation have a proven migration path. Linux downloads are covered in [Linux install](#linux-deb-and-appimage).
+
 For the latest published release:
 
 1. Open the [v0.0.0 GitHub Release](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0) and download `Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg` for Apple Silicon. Verify it against the adjacent `.sha256` release asset before opening it. This is the latest published release, not the current source version.
@@ -59,6 +61,62 @@ shasum -a 256 "src-tauri/target/release/bundle/dmg/Mac AI Switchboard_<version>_
 ```
 
 Local unsigned evidence is useful for internal testing, but it is not release-gate evidence and does not replace `npm run smoke:installed -- --confirm` for signed and notarized builds.
+
+## Linux (deb and AppImage)
+
+AI Switchboard also ships a Linux desktop build. The Linux bundle contains the
+same Tauri app, the managed Headroom/RTK runtime bootstrap, Linux Secret Service
+keyring support (`secret-tool`, with an owner-only `0600` file fallback), XDG
+autostart, and tray integration through libayatana-appindicator.
+
+Supported: Ubuntu 22.04+ / Debian 12+ / Fedora 36+ on x86_64 or aarch64
+(glibc 2.28+ is required by the pinned Headroom `manylinux_2_28` wheel).
+
+From a source checkout:
+
+```bash
+npm install
+npm run build:linux          # deb + AppImage -> dist/linux/
+npm run check:linux-bundle   # bundle contract + artifact inspection
+```
+
+Install the `.deb` (recommended for most desktops; registers the
+`x-scheme-handler/headroom` deep link and desktop entry; launch at login stays
+opt-in and writes `~/.config/autostart/ai-switchboard.desktop` only when
+enabled):
+
+```bash
+sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
+```
+
+Or install the AppImage into your user account without root:
+
+```bash
+./scripts/install-linux.sh dist/linux/AI-Switchboard_<version>_amd64.AppImage
+```
+
+The user installer copies the AppImage to `~/.local/bin/ai-switchboard.AppImage`
+and writes `~/.local/share/applications/ai-switchboard.desktop`. Uninstall with
+`./scripts/install-linux.sh --uninstall`.
+
+Linux first-run footprint:
+
+- `~/.local/share/Mac AI Switchboard` — managed runtimes, tools, logs, receipts,
+  backups, caches, and Repo Intelligence summaries (same storage directory name
+  as macOS for compatibility).
+- `~/.local/share/Headroom` — preserved legacy storage after migration.
+- `~/.config/autostart/ai-switchboard.desktop` — only when launch at login is on.
+- `~/.local/share/com.tarunagarwal.mac-ai-switchboard` and
+  `~/.cache/com.tarunagarwal.mac-ai-switchboard` — WebKitGTK website data/cache.
+- Keyring entries in the desktop Secret Service (`secret-tool`), or the
+  owner-only file store `~/.local/share/Mac AI Switchboard/config/secrets-linux`
+  when no Secret Service is running.
+
+Settings → Uninstall and Rollback Center remove the XDG autostart entry, the
+WebKitGTK data/cache, and the log directory in the "app state" row; managed
+runtime storage is removed only by the dedicated "managed storage" row.
+
+See [Linux desktop](linux.md) for the full parity matrix and troubleshooting.
 
 ## Signed DMG Build
 

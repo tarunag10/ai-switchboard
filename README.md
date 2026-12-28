@@ -44,6 +44,10 @@ Visible docs:
 - [Benchmarks](docs/benchmarks.md)
 - [Repo map](docs/repo-map/README.md)
 - [Repo map compact context](docs/repo-map/COMPACT_CONTEXT.md)
+- [Linux desktop](docs/linux.md)
+- [Repository audit (2026-12-28)](docs/audits/2026-12-28-repo-audit.md)
+- [Open-source landscape and suggestions (2026-12-28)](docs/audits/2026-12-28-oss-landscape.md)
+- [Linux port implementation and evidence (2026-12-28)](docs/audits/2026-12-28-linux-port.md)
 
 PR and release materials:
 - [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
@@ -52,6 +56,7 @@ PR and release materials:
 - [macOS CI workflow](.github/workflows/macos-ci.yml)
 - [Rust/Tauri workflow](.github/workflows/rust-tauri.yml)
 - [Release macOS workflow](.github/workflows/release-macos.yml)
+- [Release Linux workflow](.github/workflows/release-linux.yml)
 - [Release macOS staging workflow](.github/workflows/release-macos-staging.yml)
 - [Security workflow](.github/workflows/security.yml)
 - [Test workflow](.github/workflows/test.yml)
@@ -270,6 +275,21 @@ Unsigned DMGs are local build output under `src-tauri/target/release/bundle/dmg/
 
 The local install command installs, ad-hoc signs, smoke-checks, and opens the current compatibility app bundle at `/Applications/Mac AI Switchboard.app`. For automation that should not open the app window, run `MAC_AI_SWITCHBOARD_SKIP_OPEN=1 npm run build:mac:local-install`.
 
+### Linux desktop build
+
+Linux builds ship the same app as `.deb` and `.AppImage` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64):
+
+```bash
+npm install
+npm run build:linux            # deb + AppImage -> dist/linux/ + SHA256SUMS
+npm run check:linux-bundle     # package contract + artifact inspection
+sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
+# or per-user AppImage install (no root):
+./scripts/install-linux.sh dist/linux/AI-Switchboard_<version>_amd64.AppImage
+```
+
+Linux uses XDG paths (`~/.local/share/Mac AI Switchboard`), XDG autostart (`~/.config/autostart/ai-switchboard.desktop`), and the desktop Secret Service via `secret-tool` with an owner-only `0600` file fallback. See [docs/linux.md](docs/linux.md) for requirements, the macOS → Linux parity matrix, and troubleshooting.
+
 ## Development
 
 ```bash
@@ -293,8 +313,11 @@ Useful checks:
 npm run test:all
 npm run smoke:preflight
 npm run release:ready -- --json
-cargo test --manifest-path src-tauri/Cargo.toml
+npm run check:linux-bundle
+cargo test --manifest-path src-tauri/Cargo.toml -- --test-threads=1
 ```
+
+Run the Rust suite serially (`--test-threads=1`, as `npm run test:desktop` and CI do): telemetry tests share process-global storage isolation and a few process-runner tests are timing-sensitive under parallel load.
 
 Clean Rust build artifacts when needed:
 
@@ -314,14 +337,21 @@ src-tauri/src/repo_intelligence.rs Read-only repo indexing and context packs
 src/lib/managedChanges.ts Rollback Center inventory, dry-run, and execution-preview contracts
 src/lib/savingsCalculator.ts Savings ledger display helpers
 src-tauri/src/insights.rs    Local recommendations
+src-tauri/src/runtime_distribution.rs Pinned Python/Headroom/RTK artifacts per platform (macOS + Linux)
+src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage, desktop entry, no macOS probe hook)
+src-tauri/linux/ai-switchboard.desktop Linux desktop entry template (incl. headroom:// deep link)
+scripts/build-linux.sh       Linux deb/AppImage build + SHA256SUMS into dist/linux/
+scripts/install-linux.sh     Per-user AppImage installer / uninstaller
+scripts/check-linux-bundle.mjs Linux packaging contract + artifact gate
 scripts/                     Release, smoke, repo-intelligence, and validation helpers
 docs/                        Architecture, install, release, troubleshooting docs
+docs/audits/                 Repo audit, open-source landscape, Linux port evidence
 research/                    Tool compatibility and planning notes
 ```
 
 ## Release Flow
 
-Updates ship outside the App Store through Tauri's updater and GitHub Releases. Local DMG builds and release workflows run validation before artifacts are published. See [docs/macos-release.md](docs/macos-release.md).
+Updates ship outside the App Store through Tauri's updater and GitHub Releases. Local DMG builds and release workflows run validation before artifacts are published. See [docs/macos-release.md](docs/macos-release.md). Linux bundles are built by [release-linux.yml](.github/workflows/release-linux.yml) (`scripts/build-linux.sh`, `check:linux-bundle`), with updater artifacts disabled until a Linux signing/update feed exists.
 
 Public download surfaces should use **AI Switchboard** for the platform and **AI Switchboard for Mac** for the macOS app. Point the primary download to a named published GitHub release. The website repository also contains a mirrored `0.0.2` candidate; show it separately as unverified until its source commit and macOS evidence are recorded. See [feature availability](docs/feature-availability.md).
 
@@ -344,6 +374,8 @@ Managed tools are pinned so users get one known-good version per desktop release
 - `HEADROOM_PINNED_VERSION`
 - `HEADROOM_PINNED_WHEEL_URL`
 - `HEADROOM_PINNED_SHA256`
+- `HEADROOM_LINUX_X86_64_WHEEL_URL` / `HEADROOM_LINUX_X86_64_SHA256`
+- `HEADROOM_LINUX_AARCH64_WHEEL_URL` / `HEADROOM_LINUX_AARCH64_SHA256`
 
 RTK, Python standalone runtime, vendor wheel indexes, MarkItDown, and Ponytail follow the same release philosophy: pinned versions, explicit checksums where applicable, and upgrades through desktop app releases rather than surprise background changes.
 

@@ -277,12 +277,7 @@ pub(crate) fn entry_contains_hook(entry: &Value, hook_fragment: &str) -> bool {
 }
 
 pub(crate) fn remove_legacy_vscode_base_url_keys() -> Result<(Vec<String>, Vec<String>)> {
-    let settings_path = home_dir()
-        .join("Library")
-        .join("Application Support")
-        .join("Code")
-        .join("User")
-        .join("settings.json");
+    let settings_path = crate::client_paths::vscode_settings_path();
     if !settings_path.exists() {
         return Ok((Vec::new(), Vec::new()));
     }

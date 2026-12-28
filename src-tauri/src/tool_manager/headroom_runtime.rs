@@ -633,10 +633,11 @@ impl ToolManager {
         if installed == HEADROOM_PINNED_VERSION {
             return None;
         }
+        let wheel = headroom_wheel_artifact().ok()?;
         Some(HeadroomRelease {
             version: HEADROOM_PINNED_VERSION.into(),
-            wheel_url: HEADROOM_PINNED_WHEEL_URL.into(),
-            sha256: HEADROOM_PINNED_SHA256.into(),
+            wheel_url: wheel.url,
+            sha256: wheel.sha256?.to_string(),
         })
     }
 

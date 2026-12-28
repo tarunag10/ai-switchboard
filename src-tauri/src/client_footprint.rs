@@ -66,6 +66,48 @@ pub(crate) fn macos_app_state_paths() -> Vec<PathBuf> {
     Vec::new()
 }
 
+/// Linux GUI app state written outside managed runtime storage: the XDG autostart
+/// entry, WebKitGTK website data + cache for the app identifier, and the log dir.
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_app_state_paths() -> Vec<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".local").join("share"));
+    let cache_home = std::env::var_os("XDG_CACHE_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".cache"));
+    let config_home = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".config"));
+    vec![
+        config_home.join("autostart").join("ai-switchboard.desktop"),
+        config_home.join("autostart").join("AI Switchboard.desktop"),
+        data_home.join(APP_BUNDLE_ID),
+        cache_home.join(APP_BUNDLE_ID),
+        data_home.join("headroom"),
+    ]
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn linux_app_state_paths() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+/// App-state footprint for the OS this build targets (macOS bundle state or Linux XDG state).
+pub(crate) fn platform_app_state_paths() -> Vec<PathBuf> {
+    #[cfg(target_os = "linux")]
+    {
+        linux_app_state_paths()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        macos_app_state_paths()
+    }
+}
+
 pub(crate) fn known_keychain_entry_labels() -> Vec<String> {
     known_keychain_entries()
         .iter()
@@ -94,14 +136,7 @@ pub(crate) fn managed_backup_targets() -> Vec<PathBuf> {
     backup_targets.push(headroom_markitdown_hook_path());
     backup_targets.push(codex_config_toml_path());
     backup_targets.push(grok_config_path());
-    backup_targets.push(
-        home_dir()
-            .join("Library")
-            .join("Application Support")
-            .join("Code")
-            .join("User")
-            .join("settings.json"),
-    );
+    backup_targets.push(crate::client_paths::vscode_settings_path());
     backup_targets.extend(all_shell_paths());
     backup_targets
 }
@@ -222,7 +257,12 @@ fn uninstall_targets() -> Vec<UninstallTarget> {
                 .to_string(),
         ],
     );
-    let app_support = home.join("Library").join("Application Support");
+    // Base directory that holds the app's own data dir on this platform
+    // (~/Library/Application Support on macOS, ~/.local/share on Linux).
+    let app_support = app_data_dir()
+        .parent()
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join("Library").join("Application Support"));
     push_uninstall_target(
         &mut targets,
         "app-support-legacy",
@@ -244,7 +284,7 @@ fn uninstall_targets() -> Vec<UninstallTarget> {
         Vec::new(),
     );
 
-    extend_macos_uninstall_targets(&mut targets);
+    extend_platform_uninstall_targets(&mut targets);
 
     for target in managed_backup_targets() {
         let Some(parent) = target.parent() else {
@@ -293,6 +333,64 @@ fn push_uninstall_target(
         requires_confirmation,
         notes,
     });
+}
+
+/// Login item location for the current platform.
+pub(crate) fn platform_login_item_path() -> PathBuf {
+    #[cfg(target_os = "linux")]
+    {
+        let config_home = std::env::var_os("XDG_CONFIG_HOME")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home_dir().join(".config"));
+        return config_home.join("autostart").join("ai-switchboard.desktop");
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        home_dir().join("Library/LaunchAgents/com.tarunagarwal.mac-ai-switchboard.plist")
+    }
+}
+
+fn extend_platform_uninstall_targets(targets: &mut Vec<UninstallTarget>) {
+    #[cfg(target_os = "linux")]
+    {
+        extend_linux_uninstall_targets(targets);
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        extend_macos_uninstall_targets(targets);
+    }
+}
+
+/// Linux uninstall targets: XDG autostart entries, WebKitGTK data/cache, the
+/// non-macOS log directory, and app-owned credential labels.
+#[cfg(target_os = "linux")]
+fn extend_linux_uninstall_targets(targets: &mut Vec<UninstallTarget>) {
+    for label in known_keychain_entry_labels() {
+        push_uninstall_target(
+            targets,
+            "keychain",
+            "credential-store",
+            PathBuf::from(label),
+            true,
+            "Delete known app-owned keyring entries.",
+            false,
+            vec!["Secret values are never read or exported.".to_string()],
+        );
+    }
+    for path in linux_app_state_paths() {
+        let is_log = path.ends_with("headroom");
+        push_uninstall_target(
+            targets,
+            if is_log { "logs" } else { "app-state" },
+            "linux-app-data",
+            path,
+            true,
+            "Delete managed XDG app state (autostart entry, WebKitGTK data/cache, logs).",
+            false,
+            vec!["Managed runtime storage is removed by its own uninstall target.".to_string()],
+        );
+    }
 }
 
 fn extend_macos_uninstall_targets(targets: &mut Vec<UninstallTarget>) {
@@ -536,9 +634,9 @@ pub(crate) fn get_managed_footprint() -> ManagedFootprintReport {
         &mut items,
         "launch-agent",
         "launch_agent",
-        home_dir().join("Library/LaunchAgents/com.tarunagarwal.mac-ai-switchboard.plist"),
+        platform_login_item_path(),
         false,
-        "Launch at login agent if enabled.",
+        "Launch at login entry if enabled (LaunchAgent plist on macOS, XDG autostart entry on Linux).",
         true,
         vec![],
         vec![],

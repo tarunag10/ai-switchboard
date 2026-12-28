@@ -649,6 +649,8 @@ repair_action: Some("repair_rtk_integrations".to_string()),
 	});
     }
 
+    issues.extend(linux_platform_doctor_issues());
+
     let status = if issues
         .iter()
         .any(|issue| matches!(issue.severity, DoctorSeverity::Error))
@@ -673,6 +675,117 @@ repair_action: Some("repair_rtk_integrations".to_string()),
         status,
         summary,
         issues,
+    }
+}
+
+/// Linux desktop environment checks. Everything here is advisory (Warning/Info) so a
+/// minimal desktop session never blocks normal Doctor repairs.
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_platform_doctor_issues() -> Vec<DoctorIssue> {
+    let mut issues = Vec::new();
+    if !["xdg-open", "gio", "kde-open5", "wslview"]
+        .iter()
+        .any(|opener| linux_command_on_path(opener))
+    {
+        issues.push(DoctorIssue {
+            id: "linux_xdg_open_missing".to_string(),
+            title: "No external opener found (xdg-open)".to_string(),
+            body: "Switchboard uses xdg-open (or gio/kde-open5) to open the Headroom dashboard and local paths. Install the xdg-utils package so dashboard and folder buttons work.".to_string(),
+            severity: DoctorSeverity::Warning,
+            repair_action: None,
+        });
+    }
+    if let Some(entry) = linux_autostart_entry_path() {
+        if entry.exists() {
+            let contents = std::fs::read_to_string(&entry).unwrap_or_default();
+            if let Some(exec_path) = parse_desktop_exec_path(&contents) {
+                if !exec_path.exists() {
+                    issues.push(DoctorIssue {
+                        id: "linux_autostart_stale".to_string(),
+                        title: "Autostart entry points to a missing executable".to_string(),
+                        body: format!(
+                            "{} starts {} at login, but that file no longer exists (an AppImage may have been moved or replaced). Toggle Launch at login off and on again, or disable autostart and re-enable it from the installed app.",
+                            entry.display(),
+                            exec_path.display()
+                        ),
+                        severity: DoctorSeverity::Warning,
+                        repair_action: None,
+                    });
+                }
+            }
+        }
+    }
+    issues
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn linux_platform_doctor_issues() -> Vec<DoctorIssue> {
+    Vec::new()
+}
+
+/// True when `name` resolves to an executable file on PATH or in the standard
+/// user binary directories (which are not always on a GUI app's PATH).
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_command_on_path(name: &str) -> bool {
+    let mut dirs: Vec<std::path::PathBuf> = std::env::var_os("PATH")
+        .map(|value| std::env::split_paths(&value).collect())
+        .unwrap_or_default();
+    if let Some(home) = dirs::home_dir() {
+        dirs.push(home.join(".local").join("bin"));
+    }
+    dirs.extend([
+        std::path::PathBuf::from("/usr/local/bin"),
+        std::path::PathBuf::from("/usr/bin"),
+        std::path::PathBuf::from("/bin"),
+        std::path::PathBuf::from("/snap/bin"),
+    ]);
+    linux_command_in_dirs(name, &dirs)
+}
+
+#[cfg(target_os = "linux")]
+fn linux_command_in_dirs(name: &str, dirs: &[std::path::PathBuf]) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    dirs.iter().any(|dir| {
+        let candidate = dir.join(name);
+        std::fs::metadata(&candidate)
+            .map(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    })
+}
+
+/// Path of the XDG autostart entry written by tauri-plugin-autostart.
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_autostart_entry_path() -> Option<std::path::PathBuf> {
+    let config_home = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| dirs::home_dir().map(|home| home.join(".config")))?;
+    Some(config_home.join("autostart").join("ai-switchboard.desktop"))
+}
+
+/// Extract the executable from a desktop entry `Exec=` line (first token, unquoted).
+#[cfg(target_os = "linux")]
+pub(crate) fn parse_desktop_exec_path(contents: &str) -> Option<std::path::PathBuf> {
+    let line = contents
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("Exec="))?;
+    let trimmed = line.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let executable = if let Some(rest) = trimmed.strip_prefix('"') {
+        rest.split('"').next().unwrap_or_default().to_string()
+    } else {
+        trimmed
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .to_string()
+    };
+    if executable.is_empty() {
+        None
+    } else {
+        Some(std::path::PathBuf::from(executable))
     }
 }
 
@@ -1384,5 +1497,51 @@ mod doctor_tests {
         let issues = unverified_managed_connector_issues(&connectors);
 
         assert!(issues.is_empty());
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_platform_doctor_tests {
+    use super::*;
+
+    #[test]
+    fn desktop_exec_parser_handles_plain_quoted_and_spaced_paths() {
+        assert_eq!(
+            parse_desktop_exec_path(
+                "[Desktop Entry]\nExec=/opt/ai-switchboard/ai-switchboard --autostart\n"
+            ),
+            Some(std::path::PathBuf::from(
+                "/opt/ai-switchboard/ai-switchboard"
+            ))
+        );
+        assert_eq!(
+            parse_desktop_exec_path("Exec=\"/home/me/Apps/AI Switchboard.AppImage\" --autostart"),
+            Some(std::path::PathBuf::from(
+                "/home/me/Apps/AI Switchboard.AppImage"
+            ))
+        );
+        assert_eq!(parse_desktop_exec_path("Name=AI Switchboard\n"), None);
+        assert_eq!(parse_desktop_exec_path("Exec=\n"), None);
+    }
+
+    #[test]
+    fn command_lookup_requires_executable_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let present = dir.path().join("xdg-open");
+        std::fs::write(&present, b"#!/bin/sh\n").expect("write");
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&present, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        let non_exec_in_subdir = dir.path().join("sub");
+        std::fs::create_dir(&non_exec_in_subdir).expect("mkdir");
+        std::fs::write(non_exec_in_subdir.join("xdg-open"), b"").expect("write");
+        assert!(linux_command_in_dirs(
+            "xdg-open",
+            &[dir.path().to_path_buf()]
+        ));
+        assert!(!linux_command_in_dirs("xdg-open", &[non_exec_in_subdir]));
+        assert!(!linux_command_in_dirs(
+            "definitely-not-a-real-command-xyz",
+            &[dir.path().to_path_buf()]
+        ));
     }
 }

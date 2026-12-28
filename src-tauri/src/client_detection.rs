@@ -386,10 +386,7 @@ pub(crate) fn detect_opencode_client() -> ClientStatus {
 pub(crate) fn detect_cursor_client() -> ClientStatus {
     let app_path = PathBuf::from("/Applications/Cursor.app");
     let command_path = find_on_path(&["cursor"]);
-    let profile_candidates = [home_dir()
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor")];
+    let profile_candidates = [crate::client_paths::cursor_config_root(&home_dir())];
     let profile_surfaces = profile_candidates
         .iter()
         .filter(|path| path.exists())
@@ -723,10 +720,7 @@ pub(crate) fn detect_amazon_q_client() -> ClientStatus {
 pub(crate) fn detect_windsurf_client() -> ClientStatus {
     let app_path = PathBuf::from("/Applications/Windsurf.app");
     let command_path = find_on_path(&["windsurf"]);
-    let settings_candidates = [home_dir()
-        .join("Library")
-        .join("Application Support")
-        .join("Windsurf")];
+    let settings_candidates = [crate::client_paths::windsurf_config_root(&home_dir())];
     let settings_surfaces = settings_candidates
         .iter()
         .filter(|path| path.exists())

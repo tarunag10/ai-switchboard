@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=AI Switchboard
+GenericName=AI Agent Switchboard
+Comment=Local-first switchboard for AI coding-agent routing and token savings
+Exec=mac-ai-switchboard %U
+Icon=mac-ai-switchboard
+Terminal=false
+Categories=Development;Utility;
+Keywords=AI;Claude;Codex;Headroom;RTK;proxy;tokens;
+StartupWMClass=mac-ai-switchboard
+StartupNotify=true
+MimeType=x-scheme-handler/headroom;

@@ -136,7 +136,12 @@ fn path_replacement_after_open_cannot_rebind_the_original_descriptor() {
         &mut |point| {
             if point == CodexNpmMachOHookPoint::AfterHeaderRead {
                 fs::rename(&payload, &displaced).expect("displace original");
-                fs::write(&payload, signed_macho()).expect("replacement payload");
+                // Append a byte so the replacement differs in size as well as path:
+                // Linux filesystems can immediately reuse the freed inode number, and
+                // identical size + mtime would otherwise look like an unchanged file.
+                let mut replacement = signed_macho();
+                replacement.push(0);
+                fs::write(&payload, replacement).expect("replacement payload");
                 make_executable(&payload);
             }
         },

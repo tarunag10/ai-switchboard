@@ -211,7 +211,13 @@ pub fn perform_full_cleanup() -> Vec<String> {
         removed.extend(client_cleanup::remove_macos_app_state());
     }
 
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "linux")]
+    {
+        removed.extend(client_cleanup::remove_linux_launch_agents());
+        removed.extend(client_cleanup::remove_linux_app_state());
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     client_cleanup::remove_known_keychain_entries();
 
     for target in managed_backup_targets() {

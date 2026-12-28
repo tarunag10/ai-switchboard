@@ -84,6 +84,9 @@ jobs:
       - name: Check Switchboard CLI parity
         run: npm run check:switchboard-cli
 
+      - name: Check Linux bundle contract
+        run: npm run check:linux-bundle
+
       - name: Check Rust formatting
         run: npm run fmt:desktop
 

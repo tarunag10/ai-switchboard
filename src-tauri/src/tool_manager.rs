@@ -30,10 +30,10 @@ use crate::process_runner::{
 };
 pub(crate) use crate::runtime_distribution::{
     available_disk_bytes, bootstrap_requirements_lock, download_to_path,
-    download_to_path_with_progress, pip_line_to_progress, python_distribution_artifact,
-    requirements_lock_sha, rtk_distribution_artifact, HeadroomRelease, InPlaceUpgradeContext,
-    PipOutputCapture, RuntimeMaintenanceKind, UpgradeOutcome, HEADROOM_PINNED_SHA256,
-    HEADROOM_PINNED_VERSION, HEADROOM_PINNED_WHEEL_URL, RTK_VERSION,
+    download_to_path_with_progress, headroom_wheel_artifact, pip_line_to_progress,
+    python_distribution_artifact, requirements_lock_sha, rtk_distribution_artifact,
+    HeadroomRelease, InPlaceUpgradeContext, PipOutputCapture, RuntimeMaintenanceKind,
+    UpgradeOutcome, HEADROOM_PINNED_VERSION, RTK_VERSION,
 };
 #[cfg(test)]
 use crate::runtime_distribution::{
@@ -816,11 +816,15 @@ impl ToolManager {
         // Bootstrap path runs at first launch where there is no boot
         // validation yet — no caller will read the captured pip output, so
         // skip the buffer to avoid allocating it.
+        let wheel = headroom_wheel_artifact()?;
         self.install_headroom_release(
             &HeadroomRelease {
                 version: HEADROOM_PINNED_VERSION.into(),
-                wheel_url: HEADROOM_PINNED_WHEEL_URL.into(),
-                sha256: HEADROOM_PINNED_SHA256.into(),
+                wheel_url: wheel.url,
+                sha256: wheel
+                    .sha256
+                    .ok_or_else(|| anyhow!("pinned Headroom wheel is missing a SHA-256 digest"))?
+                    .to_string(),
             },
             |_| {},
             None,
