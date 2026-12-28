@@ -105,8 +105,10 @@ const documentedProviderTrafficSignals = [
 const documentedToolDownloadSignals = [
   {
     id: "pinned-headroom-wheel",
-    sourcePath: "src-tauri/src/tool_manager.rs",
-    needles: ["https://files.pythonhosted.org/", "HEADROOM_PINNED_WHEEL_URL"],
+    // Pins live in runtime_distribution.rs; tool_manager.rs resolves them through
+    // headroom_wheel_artifact() so each platform gets its own wheel URL + sha256.
+    sourcePath: "src-tauri/src/runtime_distribution.rs",
+    needles: ["https://files.pythonhosted.org/", "HEADROOM_PINNED_WHEEL_URL", "manylinux_2_28_x86_64"],
     docsNeedles: ["Tool And Dependency Downloads", "Pinned `headroom-ai` wheel install."],
   },
   {

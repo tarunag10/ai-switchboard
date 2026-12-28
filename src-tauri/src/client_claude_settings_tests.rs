@@ -73,6 +73,14 @@ impl Drop for HomeGuard {
     }
 }
 
+fn vscode_settings_rel() -> &'static str {
+    if cfg!(target_os = "linux") {
+        ".config/Code/User/settings.json"
+    } else {
+        "Library/Application Support/Code/User/settings.json"
+    }
+}
+
 #[test]
 #[serial_test::serial]
 fn configure_env_is_idempotent_and_preserves_unrelated_settings() {
@@ -166,7 +174,7 @@ fn configure_env_creates_settings_file_when_missing() {
 fn configure_vscode_settings_writes_claude_env_and_cleans_legacy_keys() {
     let home = HomeGuard::new();
     let legacy_path = home.write(
-        "Library/Application Support/Code/User/settings.json",
+        vscode_settings_rel(),
         &format!(
             r#"{{
   "openai.baseUrl": "{HEADROOM_PROXY_URL}",
@@ -207,7 +215,7 @@ fn remove_vscode_connector_keys_restores_env_and_keeps_other_settings() {
     let home = HomeGuard::new();
     home.write(".claude/settings.json", r#"{"model":"claude-sonnet-4-6"}"#);
     let legacy_path = home.write(
-        "Library/Application Support/Code/User/settings.json",
+        vscode_settings_rel(),
         &format!(r#"{{"openai.baseUrl":"{HEADROOM_PROXY_URL}","editor.fontSize":14}}"#),
     );
 

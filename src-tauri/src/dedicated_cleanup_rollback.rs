@@ -18,8 +18,12 @@ const REPO_INTELLIGENCE_ROLLBACK_CONFIRMATION: &str =
 const LOGIN_ITEM_ROLLBACK_RECORD_ID: &str = "login-item";
 const LOGIN_ITEM_ROLLBACK_OWNER: &str = "Launch at login";
 const LOGIN_ITEM_ROLLBACK_MARKER: &str = "com.tarunagarwal.mac-ai-switchboard";
+#[cfg(not(target_os = "linux"))]
 const LOGIN_ITEM_ROLLBACK_CONFIRMATION: &str =
     "Remove com.tarunagarwal.mac-ai-switchboard LaunchAgent for Launch at login";
+#[cfg(target_os = "linux")]
+const LOGIN_ITEM_ROLLBACK_CONFIRMATION: &str =
+    "Remove com.tarunagarwal.mac-ai-switchboard XDG autostart entry for Launch at login";
 const PLUGINS_ROLLBACK_RECORD_ID: &str = "plugins-backups";
 const PLUGINS_ROLLBACK_OWNER: &str = "Add-ons";
 const PLUGINS_ROLLBACK_MARKER: &str = "headroom:addon";
@@ -54,20 +58,139 @@ fn repo_intelligence_summary_path_string() -> String {
 }
 
 fn launch_agent_cleanup_paths() -> Vec<PathBuf> {
-    let launch_agents_dir = std::env::var_os("HOME")
+    let home = std::env::var_os("HOME")
         .map(PathBuf::from)
         .or_else(dirs::home_dir)
-        .unwrap_or_else(std::env::temp_dir)
-        .join("Library")
-        .join("LaunchAgents");
-    vec![
-        launch_agents_dir.join("com.tarunagarwal.mac-ai-switchboard.plist"),
-        launch_agents_dir.join("Headroom.plist"),
-    ]
+        .unwrap_or_else(std::env::temp_dir);
+    #[cfg(target_os = "linux")]
+    {
+        let config_home = std::env::var_os("XDG_CONFIG_HOME")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home.join(".config"));
+        let autostart_dir = config_home.join("autostart");
+        vec![
+            autostart_dir.join("ai-switchboard.desktop"),
+            autostart_dir.join("AI Switchboard.desktop"),
+        ]
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let launch_agents_dir = home.join("Library").join("LaunchAgents");
+        vec![
+            launch_agents_dir.join("com.tarunagarwal.mac-ai-switchboard.plist"),
+            launch_agents_dir.join("Headroom.plist"),
+        ]
+    }
 }
 
 fn launch_agent_target_summary(paths: &[PathBuf]) -> String {
     display_paths(paths)
+}
+
+fn login_item_proposed_action() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "Disable app autostart and remove only the Switchboard-managed XDG autostart entry."
+            .to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "Disable app autostart and remove only Switchboard-managed LaunchAgent plist files."
+            .to_string()
+    }
+}
+
+fn login_item_blocked_reason() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "No app-managed XDG autostart entry exists in ~/.config/autostart.".to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "No app-managed LaunchAgent plist exists in managed locations.".to_string()
+    }
+}
+
+fn login_item_launchctl_evidence() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "No launchctl step is needed on Linux; the XDG autostart entry is removed directly."
+            .to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "launchctl unload is best-effort on macOS before file removal.".to_string()
+    }
+}
+
+fn login_item_still_present_error() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "A managed XDG autostart entry is still present after cleanup.".to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "A managed LaunchAgent plist is still present after cleanup.".to_string()
+    }
+}
+
+fn login_item_restored_from(removed: &[String]) -> String {
+    #[cfg(target_os = "linux")]
+    {
+        if removed.is_empty() {
+            "No managed XDG autostart entry was present.".to_string()
+        } else {
+            format!(
+                "Removed managed XDG autostart entries: {}",
+                removed.join(", ")
+            )
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        if removed.is_empty() {
+            "No managed LaunchAgent plist was present.".to_string()
+        } else {
+            format!(
+                "Removed managed LaunchAgent plist files: {}",
+                removed.join(", ")
+            )
+        }
+    }
+}
+
+fn login_item_absent_verification() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "Managed XDG autostart entry was absent after cleanup.".to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "Managed LaunchAgent plist files were absent after cleanup.".to_string()
+    }
+}
+
+fn app_state_blocked_reason() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "No Switchboard app-state files exist in managed XDG locations.".to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "No Switchboard app-state files exist in managed macOS locations.".to_string()
+    }
+}
+
+fn login_item_cleanup_targets_evidence() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        "Cleanup targets only the app's XDG autostart entries (ai-switchboard.desktop and the legacy AI Switchboard.desktop) in $XDG_CONFIG_HOME/autostart.".to_string()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        "Cleanup targets only com.tarunagarwal.mac-ai-switchboard.plist and legacy Headroom.plist in ~/Library/LaunchAgents.".to_string()
+    }
 }
 
 fn remove_launch_agent_files(paths: &[PathBuf]) -> Result<Vec<String>, String> {
@@ -144,18 +267,16 @@ pub(crate) fn preview_dedicated_cleanup_rollback_inner(
                     ManagedRollbackExecutionStatus::Blocked
                 },
                 confirmation_phrase: LOGIN_ITEM_ROLLBACK_CONFIRMATION.to_string(),
-                proposed_action:
-                    "Disable app autostart and remove only Switchboard-managed LaunchAgent plist files."
-                        .to_string(),
+                proposed_action: login_item_proposed_action(),
                 blocked_reason: if marker_present {
                     None
                 } else {
-                    Some("No app-managed LaunchAgent plist exists in managed locations.".to_string())
+                    Some(login_item_blocked_reason())
                 },
                 evidence: vec![
                     "Dedicated cleanup row: login-item.".to_string(),
-                    "Cleanup targets only com.tarunagarwal.mac-ai-switchboard.plist and legacy Headroom.plist in ~/Library/LaunchAgents.".to_string(),
-                    "launchctl unload is best-effort on macOS before file removal.".to_string(),
+                    login_item_cleanup_targets_evidence(),
+                    login_item_launchctl_evidence(),
                 ],
             })
         }
@@ -240,7 +361,7 @@ pub(crate) fn preview_dedicated_cleanup_rollback_inner(
             })
         }
         APP_STATE_ROLLBACK_RECORD_ID => {
-            let paths = client_footprint::macos_app_state_paths();
+            let paths = client_footprint::platform_app_state_paths();
             let keychain_labels = client_footprint::known_keychain_entry_labels();
             let marker_present = any_path_exists(&paths);
             Ok(ManagedRollbackPreview {
@@ -271,7 +392,7 @@ pub(crate) fn preview_dedicated_cleanup_rollback_inner(
                 blocked_reason: if marker_present {
                     None
                 } else {
-                    Some("No Switchboard app-state files exist in managed macOS locations.".to_string())
+                    Some(app_state_blocked_reason())
                 },
                 evidence: vec![
                     "Dedicated cleanup row: app-state.".to_string(),
@@ -330,23 +451,19 @@ pub(crate) fn execute_dedicated_cleanup_rollback_inner(
             let paths = launch_agent_cleanup_paths();
             let removed = remove_launch_agent_files(&paths)?;
             if paths.iter().any(|path| path.exists()) {
-                return Err("A managed LaunchAgent plist is still present after cleanup.".to_string());
+                return Err(login_item_still_present_error());
             }
             Ok(ManagedRollbackExecutionResult {
                 record_id,
                 owner: LOGIN_ITEM_ROLLBACK_OWNER.to_string(),
                 target_path: launch_agent_target_summary(&paths),
-                restored_from: if removed.is_empty() {
-                    "No managed LaunchAgent plist was present.".to_string()
-                } else {
-                    format!("Removed managed LaunchAgent plist files: {}", removed.join(", "))
-                },
+                restored_from: login_item_restored_from(&removed),
                 safety_backup_path: None,
                 marker: LOGIN_ITEM_ROLLBACK_MARKER.to_string(),
                 verification: vec![
                     "Exact cleanup confirmation phrase matched.".to_string(),
                     "Tauri autostart disable was requested before file cleanup.".to_string(),
-                    "Managed LaunchAgent plist files were absent after cleanup.".to_string(),
+                    login_item_absent_verification(),
                     "No shell, client, repo, Keychain, or runtime storage files were modified by this cleanup.".to_string(),
                 ],
             })
@@ -415,8 +532,8 @@ pub(crate) fn execute_dedicated_cleanup_rollback_inner(
             })
         }
         APP_STATE_ROLLBACK_RECORD_ID => {
-            let paths = client_footprint::macos_app_state_paths();
-            let removed = client_cleanup::remove_macos_app_state();
+            let paths = client_footprint::platform_app_state_paths();
+            let removed = client_cleanup::remove_platform_app_state();
             if any_path_exists(&paths) {
                 return Err("A managed app-state path is still present after cleanup.".to_string());
             }

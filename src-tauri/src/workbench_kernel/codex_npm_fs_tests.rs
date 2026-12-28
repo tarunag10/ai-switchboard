@@ -276,3 +276,50 @@ impl Fixture {
         .expect("open nested package")
     }
 }
+
+#[test]
+fn accepts_user_private_group_write_on_linux_but_rejects_setuid_everywhere() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    fs::set_permissions(&package, fs::Permissions::from_mode(0o775))
+        .expect("group-writable package");
+    let manifest = package.join("package.json");
+    fs::write(&manifest, b"{}").expect("manifest");
+    fs::set_permissions(&manifest, fs::Permissions::from_mode(0o664))
+        .expect("group-writable manifest");
+
+    let opened = CodexNpmDirectory::open(
+        fixture.root(),
+        &[
+            OsStr::new("node_modules"),
+            OsStr::new("@openai"),
+            OsStr::new("codex"),
+        ],
+    );
+    #[cfg(target_os = "linux")]
+    {
+        let directory = opened.expect("umask-002 group-writable package is accepted on Linux");
+        directory
+            .read_regular_file(OsStr::new("package.json"), 16)
+            .expect("group-writable manifest is readable on Linux");
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        assert!(matches!(opened, Err(CodexNpmFsError::PermissionsRejected)));
+    }
+
+    let setuid_fixture = Fixture::new();
+    fs::set_permissions(setuid_fixture.package(), fs::Permissions::from_mode(0o4755))
+        .expect("setuid package");
+    assert!(matches!(
+        CodexNpmDirectory::open(
+            setuid_fixture.root(),
+            &[
+                OsStr::new("node_modules"),
+                OsStr::new("@openai"),
+                OsStr::new("codex"),
+            ],
+        ),
+        Err(CodexNpmFsError::PermissionsRejected)
+    ));
+}

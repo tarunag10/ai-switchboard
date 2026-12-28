@@ -57,6 +57,85 @@ pub(crate) fn remove_macos_app_state() -> Vec<String> {
     Vec::new()
 }
 
+/// Linux login item: the XDG autostart desktop entry written by tauri-plugin-autostart
+/// (app name pinned to `ai-switchboard` in lib.rs) plus the legacy product-name file.
+#[cfg(target_os = "linux")]
+pub(crate) fn remove_linux_launch_agents() -> Vec<String> {
+    let mut removed = Vec::new();
+    let config_home = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".config"));
+    let autostart_dir = config_home.join("autostart");
+    for name in ["ai-switchboard.desktop", "AI Switchboard.desktop"] {
+        let path = autostart_dir.join(name);
+        if !path.exists() {
+            continue;
+        }
+        match std::fs::remove_file(&path) {
+            Ok(_) => removed.push(path.display().to_string()),
+            Err(err) => log::warn!("cleanup: removing {} failed: {err}", path.display()),
+        }
+    }
+    removed
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn remove_linux_launch_agents() -> Vec<String> {
+    Vec::new()
+}
+
+/// Linux app state: XDG autostart entry, WebKitGTK website data + cache for the
+/// app identifier, and the non-macOS log directory. Managed runtime storage
+/// (`~/.local/share/Mac AI Switchboard`) is handled by its own rollback row.
+#[cfg(target_os = "linux")]
+pub(crate) fn remove_linux_app_state() -> Vec<String> {
+    let mut removed = Vec::new();
+    removed.extend(remove_linux_launch_agents());
+    let data_home = std::env::var_os("XDG_DATA_HOME")
+        .filter(|value| !value.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".local").join("share"));
+    let cache_home = std::env::var_os("XDG_CACHE_HOME")
+        .filter(|value| !value.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".cache"));
+    let targets = [
+        data_home.join(APP_BUNDLE_ID),
+        cache_home.join(APP_BUNDLE_ID),
+        data_home.join("headroom"),
+    ];
+    for path in targets {
+        if !path.exists() {
+            continue;
+        }
+        match remove_dir_all_retry(&path) {
+            Ok(_) => removed.push(path.display().to_string()),
+            Err(err) => log::warn!("cleanup: removing {} failed: {err}", path.display()),
+        }
+    }
+    remove_known_keychain_entries();
+    removed
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn remove_linux_app_state() -> Vec<String> {
+    Vec::new()
+}
+
+/// Remove GUI app state for the OS this build targets (macOS bundle state or
+/// Linux XDG state). Does not touch managed runtime storage.
+pub(crate) fn remove_platform_app_state() -> Vec<String> {
+    #[cfg(target_os = "linux")]
+    {
+        remove_linux_app_state()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        remove_macos_app_state()
+    }
+}
+
 /// Remove sibling backup files that `backup_if_exists` (or its predecessor
 /// "nommer") created next to `target`. Filenames look like
 /// `<basename>.headroom-backup-<timestamp>` and `<basename>.nommer-backup-<timestamp>`.
@@ -270,5 +349,84 @@ mod tests {
         let missing = tmp.path().join("does-not-exist").join("settings.json");
         let removed = super::sweep_managed_backups(&missing);
         assert!(removed.is_empty());
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_cleanup_tests {
+    use std::ffi::OsString;
+    use std::path::PathBuf;
+
+    struct XdgHome {
+        _tmp: tempfile::TempDir,
+        prev: Vec<(&'static str, Option<OsString>)>,
+    }
+
+    impl XdgHome {
+        fn new() -> Self {
+            let tmp = tempfile::tempdir().expect("temp home");
+            let home: PathBuf = tmp.path().to_path_buf();
+            let vars = ["HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"];
+            let prev = vars
+                .iter()
+                .map(|key| (*key, std::env::var_os(key)))
+                .collect();
+            std::env::set_var("HOME", &home);
+            std::env::set_var("XDG_CONFIG_HOME", home.join(".config"));
+            std::env::set_var("XDG_DATA_HOME", home.join(".local").join("share"));
+            std::env::set_var("XDG_CACHE_HOME", home.join(".cache"));
+            Self { _tmp: tmp, prev }
+        }
+    }
+
+    impl Drop for XdgHome {
+        fn drop(&mut self) {
+            for (key, value) in self.prev.drain(..) {
+                match value {
+                    Some(v) => std::env::set_var(key, v),
+                    None => std::env::remove_var(key),
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn linux_app_state_cleanup_removes_autostart_webkit_data_cache_and_logs() {
+        let home = XdgHome::new();
+        let root = PathBuf::from(std::env::var_os("HOME").unwrap());
+        let autostart = root.join(".config/autostart/ai-switchboard.desktop");
+        let webkit = root.join(".local/share/com.tarunagarwal.mac-ai-switchboard");
+        let cache = root.join(".cache/com.tarunagarwal.mac-ai-switchboard");
+        let logs = root.join(".local/share/headroom/mac-ai-switchboard.log");
+        let managed = root.join(".local/share/Mac AI Switchboard/runtime.json");
+        for file in [
+            &autostart,
+            &webkit.join("data"),
+            &cache.join("cache"),
+            &logs,
+            &managed,
+        ] {
+            std::fs::create_dir_all(file.parent().unwrap()).expect("mkdir");
+            std::fs::write(file, b"x").expect("write");
+        }
+
+        let removed = super::remove_linux_app_state();
+
+        assert!(!autostart.exists(), "XDG autostart entry removed");
+        assert!(!webkit.exists(), "WebKitGTK data removed");
+        assert!(!cache.exists(), "WebKitGTK cache removed");
+        assert!(
+            !root.join(".local/share/headroom").exists(),
+            "log dir removed"
+        );
+        assert!(
+            managed.exists(),
+            "managed runtime storage stays for its own rollback row"
+        );
+        assert!(removed
+            .iter()
+            .any(|path| path.ends_with("ai-switchboard.desktop")));
+        let _ = home;
     }
 }

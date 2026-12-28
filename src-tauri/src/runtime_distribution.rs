@@ -23,6 +23,14 @@ pub(crate) const HEADROOM_PINNED_VERSION: &str = "0.27.0";
 pub(crate) const HEADROOM_PINNED_WHEEL_URL: &str = "https://files.pythonhosted.org/packages/10/95/928bfb645df23025fb375de19c7d57ec21a0991712236d7748ce456139e3/headroom_ai-0.27.0-cp310-abi3-macosx_11_0_arm64.whl";
 pub(crate) const HEADROOM_PINNED_SHA256: &str =
     "00b54b70533c841f4702fffaf215eff84bafed7612c07a56d675ef8a1ffab543";
+/// Pinned Linux wheels for the same headroom-ai release (CPython stable ABI,
+/// glibc >= 2.28). Sourced from https://pypi.org/pypi/headroom-ai/0.27.0/json.
+pub(crate) const HEADROOM_LINUX_X86_64_WHEEL_URL: &str = "https://files.pythonhosted.org/packages/8f/70/2e287f4f4bc8306c8c51bb40e753cfdfa05c568d026be633c78d9f4f2995/headroom_ai-0.27.0-cp310-abi3-manylinux_2_28_x86_64.whl";
+pub(crate) const HEADROOM_LINUX_X86_64_SHA256: &str =
+    "640e67a41743265376582a92691a192a8c2448ef0b2167a0e14a2a458adbe2dd";
+pub(crate) const HEADROOM_LINUX_AARCH64_WHEEL_URL: &str = "https://files.pythonhosted.org/packages/0e/b4/e5e32e7042f7bb7bdb3aaec1dd9b31926e38612f61b5a3d5f31253f2b646/headroom_ai-0.27.0-cp310-abi3-manylinux_2_28_aarch64.whl";
+pub(crate) const HEADROOM_LINUX_AARCH64_SHA256: &str =
+    "f8fa150061db2513e8584d2e4b50af930131bcfe301080f297464b351a03f577";
 pub(crate) const RTK_VERSION: &str = "0.42.4";
 pub(crate) const RTK_SHA256_MACOS_AARCH64: &str =
     "f223ca074a0215af002679bc1d34ca92b93e25b3e8ae16aace6e84c06e586802";
@@ -185,6 +193,31 @@ fn python_distribution_artifact_for_target(os: &str, arch: &str) -> Result<Downl
             "Windows Headroom managed Python runtime is not supported: windows/{arch}"
         ),
         (os, arch) => bail!("unsupported Headroom managed Python target: {os}/{arch}"),
+    }
+}
+
+/// Pinned headroom-ai wheel for the running platform. macOS arm64 keeps the
+/// historical single-pin constants; Linux gets the matching `manylinux_2_28`
+/// abi3 wheel (glibc >= 2.28; supported Linux targets are Ubuntu 22.04+ / Debian 12+ / Fedora 36+).
+pub(crate) fn headroom_wheel_artifact() -> Result<DownloadArtifact> {
+    headroom_wheel_artifact_for_target(std::env::consts::OS, std::env::consts::ARCH)
+}
+
+fn headroom_wheel_artifact_for_target(os: &str, arch: &str) -> Result<DownloadArtifact> {
+    match (os, arch) {
+        ("macos", "aarch64") => Ok(DownloadArtifact {
+            url: HEADROOM_PINNED_WHEEL_URL.into(),
+            sha256: Some(HEADROOM_PINNED_SHA256),
+        }),
+        ("linux", "x86_64") => Ok(DownloadArtifact {
+            url: HEADROOM_LINUX_X86_64_WHEEL_URL.into(),
+            sha256: Some(HEADROOM_LINUX_X86_64_SHA256),
+        }),
+        ("linux", "aarch64") => Ok(DownloadArtifact {
+            url: HEADROOM_LINUX_AARCH64_WHEEL_URL.into(),
+            sha256: Some(HEADROOM_LINUX_AARCH64_SHA256),
+        }),
+        (os, arch) => bail!("unsupported Headroom wheel target: {os}/{arch}"),
     }
 }
 
@@ -427,7 +460,9 @@ pub(crate) fn pip_line_to_progress(
 #[cfg(test)]
 mod tests {
     use super::{
-        python_distribution_artifact_for_target, rtk_distribution_artifact_for_target,
+        headroom_wheel_artifact_for_target, python_distribution_artifact_for_target,
+        rtk_distribution_artifact_for_target, HEADROOM_LINUX_AARCH64_SHA256,
+        HEADROOM_LINUX_X86_64_SHA256, HEADROOM_PINNED_SHA256, HEADROOM_PINNED_WHEEL_URL,
         PYTHON_SHA256_LINUX_AARCH64, PYTHON_SHA256_LINUX_X86_64, PYTHON_SHA256_MACOS_AARCH64,
         PYTHON_SHA256_MACOS_X86_64, PYTHON_STANDALONE_RELEASE, RTK_SHA256_LINUX_AARCH64,
         RTK_SHA256_LINUX_X86_64, RTK_SHA256_MACOS_AARCH64, RTK_SHA256_MACOS_X86_64, RTK_VERSION,
@@ -569,5 +604,27 @@ mod tests {
                 format!("unsupported RTK target: {os}/{arch}")
             );
         }
+    }
+
+    #[test]
+    fn headroom_wheel_artifact_matrix_serves_macos_arm64_and_linux_targets() {
+        let mac = headroom_wheel_artifact_for_target("macos", "aarch64").expect("mac arm64");
+        assert_eq!(mac.url, HEADROOM_PINNED_WHEEL_URL);
+        assert_eq!(mac.sha256, Some(HEADROOM_PINNED_SHA256));
+
+        let linux_x64 = headroom_wheel_artifact_for_target("linux", "x86_64").expect("linux x64");
+        assert!(linux_x64
+            .url
+            .ends_with("cp310-abi3-manylinux_2_28_x86_64.whl"));
+        assert_eq!(linux_x64.sha256, Some(HEADROOM_LINUX_X86_64_SHA256));
+
+        let linux_arm = headroom_wheel_artifact_for_target("linux", "aarch64").expect("linux arm");
+        assert!(linux_arm
+            .url
+            .ends_with("cp310-abi3-manylinux_2_28_aarch64.whl"));
+        assert_eq!(linux_arm.sha256, Some(HEADROOM_LINUX_AARCH64_SHA256));
+
+        assert!(headroom_wheel_artifact_for_target("windows", "x86_64").is_err());
+        assert!(headroom_wheel_artifact_for_target("macos", "x86_64").is_err());
     }
 }

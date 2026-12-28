@@ -111,7 +111,7 @@ function buildAndExtractPack(directory) {
   assert.equal(packResult.error, undefined);
   assert.equal(packResult.status, 0, packResult.stderr);
 
-  const [pack] = JSON.parse(packResult.stdout);
+  const pack = parseSinglePack(packResult.stdout);
   assert.ok(pack?.filename, "npm pack should produce one named archive");
   const archivePath = join(packDirectory, pack.filename);
   const extractResult = spawnSync(
@@ -175,6 +175,17 @@ function createNativeStub(directory) {
   return script;
 }
 
+// `npm pack --json` returns an array on npm <= 11 and an object keyed by
+// package name on npm 12+. Accept both shapes so the contract suite is
+// version-agnostic across developer machines and CI.
+function parseSinglePack(stdout) {
+  const parsed = JSON.parse(stdout);
+  if (Array.isArray(parsed)) {
+    return parsed[0];
+  }
+  return Object.values(parsed ?? {})[0];
+}
+
 test("package.json files allowlist stays truthful and conservative", () => {
   assert.deepEqual(packageJson.files, expectedFiles);
 });
@@ -184,7 +195,7 @@ test("npm pack omits workspace-local, CI, and evidence paths while retaining CLI
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
 
-  const [pack] = JSON.parse(result.stdout);
+  const pack = parseSinglePack(result.stdout);
   assert.ok(pack, "npm pack should return one package record");
 
   const packedPaths = new Set(pack.files.map((file) => file.path));

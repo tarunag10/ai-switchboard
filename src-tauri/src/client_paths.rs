@@ -68,6 +68,19 @@ pub(crate) fn headroom_markitdown_hook_path() -> PathBuf {
         .join("headroom-markitdown-read.sh")
 }
 
+/// VS Code user settings: `~/Library/Application Support/Code` on macOS,
+/// `~/.config/Code` on Linux.
+pub(crate) fn vscode_settings_path() -> PathBuf {
+    #[cfg(target_os = "linux")]
+    let root = home_dir().join(".config").join("Code");
+    #[cfg(not(target_os = "linux"))]
+    let root = home_dir()
+        .join("Library")
+        .join("Application Support")
+        .join("Code");
+    root.join("User").join("settings.json")
+}
+
 pub(crate) fn codex_config_toml_path() -> PathBuf {
     home_dir().join(".codex").join("config.toml")
 }
@@ -91,11 +104,36 @@ pub(crate) fn grok_config_path() -> PathBuf {
     home_dir().join(".grok").join(GROK_CONFIG_FILE)
 }
 
+/// Editor config roots. macOS editors use `~/Library/Application Support/<App>`;
+/// their Linux builds read `~/.config/<App>`.
+pub(crate) fn cursor_config_root(home: &Path) -> PathBuf {
+    #[cfg(target_os = "linux")]
+    {
+        home.join(".config").join("Cursor")
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        home.join("Library")
+            .join("Application Support")
+            .join("Cursor")
+    }
+}
+
+pub(crate) fn windsurf_config_root(home: &Path) -> PathBuf {
+    #[cfg(target_os = "linux")]
+    {
+        home.join(".config").join("Windsurf")
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        home.join("Library")
+            .join("Application Support")
+            .join("Windsurf")
+    }
+}
+
 pub(crate) fn windsurf_config_path() -> PathBuf {
-    home_dir()
-        .join("Library")
-        .join("Application Support")
-        .join("Windsurf")
+    windsurf_config_root(&home_dir())
         .join("User")
         .join(WINDSURF_CONFIG_FILE)
 }

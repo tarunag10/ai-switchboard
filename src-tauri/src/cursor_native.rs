@@ -49,10 +49,7 @@ pub(crate) struct CursorNativeSchemaAssessment {
 /// contents.  In particular, it never traverses `globalStorage` or profile
 /// databases.
 pub(crate) fn discover_profile_surfaces(home: &Path) -> Vec<CursorProfileSurface> {
-    let root = home
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor");
+    let root = crate::client_paths::cursor_config_root(home);
     if !root.is_dir() {
         return Vec::new();
     }
@@ -153,7 +150,7 @@ mod tests {
     #[test]
     fn discovers_global_and_named_profiles_without_opening_storage() {
         let home = fixture_home("discovery");
-        let cursor = home.join("Library/Application Support/Cursor");
+        let cursor = crate::client_paths::cursor_config_root(&home);
         let global = cursor.join("User/settings.json");
         let profile = cursor.join("User/profiles/work/settings.json");
         let forbidden = cursor.join("User/globalStorage/state.vscdb");

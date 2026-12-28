@@ -4,11 +4,14 @@ AI Switchboard is the parent product. Switchboard is the short name. AI Switchbo
 
 | Surface | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Desktop app | Supported first through the DMG build and Tauri app. | Planned. No supported installer yet. | Planned. No supported installer yet. |
+| Desktop app | Supported first through the DMG build and Tauri app. | Supported: `.deb` and `.AppImage` builds via `npm run build:linux` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64). | Planned. No supported installer yet. |
 | `switchboard` CLI | Runnable provider-neutral Node CLI plus an optional external source-built Rust CLI bridge. No native executable is bundled. | Runnable provider-neutral Node CLI; native Rust CLI is source/CI-supported only and must be supplied externally. | Runnable provider-neutral Node CLI; native Rust CLI is source/CI-supported only and must be supplied externally. |
-| Repo Intelligence packs | Supported from app and the Node CLI. | Supported from the Node CLI. | Supported from the Node CLI. |
-| Headroom/RTK runtime management | Supported through AI Switchboard for Mac. | Planned. Current docs should treat this as unavailable. | Planned. Current docs should treat this as unavailable. |
-| Repair, uninstall, keychain, bundle helpers | macOS-only. Legacy Mac AI Switchboard paths remain compatible. | Not supported. | Not supported. |
+| Repo Intelligence packs | Supported from app and the Node CLI. | Supported from the app and the Node CLI. | Supported from the Node CLI. |
+| Headroom/RTK runtime management | Supported through AI Switchboard for Mac. | Supported: managed python-build-standalone Linux runtime, pinned manylinux Headroom wheel, pinned Linux RTK binary, Linux requirements lock. | Planned. Current docs should treat this as unavailable. |
+| Repair, uninstall, keychain, bundle helpers | macOS-only bundle helpers; legacy Mac AI Switchboard paths remain compatible. | Supported: XDG autostart, Secret Service (`secret-tool`) with 0600 file fallback, XDG app-state cleanup and Rollback Center rows. | Not supported. |
+
+Linux installation, paths, and the macOS → Linux parity matrix are documented in
+[linux.md](linux.md).
 
 Compatibility rules:
 

@@ -33,6 +33,14 @@ use crate::client_footprint;
 use crate::client_paths::{zed_config_path, OPENCODE_CONFIG_FILE};
 use rusqlite::Connection;
 
+fn test_cursor_root(home: &std::path::Path) -> PathBuf {
+    crate::client_paths::cursor_config_root(home)
+}
+
+fn test_windsurf_root(home: &std::path::Path) -> PathBuf {
+    crate::client_paths::windsurf_config_root(home)
+}
+
 #[test]
 fn normalize_setup_state_keeps_codex_but_drops_legacy_codex_gui() {
     let state = ClientSetupState {
@@ -2120,12 +2128,7 @@ fn gemini_managed_rollback_removes_shell_and_sidecar_blocks() {
 #[serial_test::serial]
 fn sidecar_managed_rollback_removes_existing_cursor_sidecar_block_only() {
     let home = TestHome::new();
-    let sidecar = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor")
-        .join(SWITCHBOARD_ROUTING_FILE);
+    let sidecar = test_cursor_root(home.path()).join(SWITCHBOARD_ROUTING_FILE);
     fs::create_dir_all(sidecar.parent().unwrap()).expect("create cursor dir");
     fs::write(&sidecar, "# cursor user note\nkeep this\n").expect("seed sidecar");
 
@@ -2751,9 +2754,12 @@ fn promoted_editor_rollback_records_use_native_targets_not_sidecars() {
         super::preview_managed_rollback("windsurf-routing").expect("preview windsurf rollback");
     assert_eq!(windsurf.record_id, "windsurf-routing");
     assert_eq!(windsurf.marker, "ai-switchboard:windsurf");
-    assert!(windsurf
-        .target_path
-        .ends_with("Library/Application Support/Windsurf/User/settings.json"));
+    let windsurf_suffix = if cfg!(target_os = "linux") {
+        ".config/Windsurf/User/settings.json"
+    } else {
+        "Library/Application Support/Windsurf/User/settings.json"
+    };
+    assert!(windsurf.target_path.ends_with(windsurf_suffix));
     assert!(windsurf
         .proposed_action
         .contains("Restore the Windsurf settings"));
@@ -2772,12 +2778,7 @@ fn managed_rollback_undo_all_executes_ready_native_rows_only() {
     let gemini_sidecar = home.path().join(".gemini").join(SWITCHBOARD_ROUTING_FILE);
     fs::create_dir_all(gemini_sidecar.parent().unwrap()).expect("create gemini dir");
     fs::write(&gemini_sidecar, "# gemini user note\nkeep this\n").expect("seed gemini");
-    let cursor_sidecar = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor")
-        .join(SWITCHBOARD_ROUTING_FILE);
+    let cursor_sidecar = test_cursor_root(home.path()).join(SWITCHBOARD_ROUTING_FILE);
     fs::create_dir_all(cursor_sidecar.parent().unwrap()).expect("create cursor dir");
     fs::write(&cursor_sidecar, "# cursor user note\nkeep this\n").expect("seed cursor");
 
@@ -2918,12 +2919,7 @@ fn opencode_setup_writes_verifies_and_cleans_native_routing_only() {
 // lifecycle-intent: apply,verify,off
 fn windsurf_setup_writes_verifies_and_off_cleanup_removes_native_routing_only() {
     let home = TestHome::new();
-    let windsurf_dir = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Windsurf")
-        .join("User");
+    let windsurf_dir = test_windsurf_root(home.path()).join("User");
     fs::create_dir_all(&windsurf_dir).unwrap();
     let settings_json = windsurf_dir.join("settings.json");
     fs::write(
@@ -3904,11 +3900,7 @@ fn managed_config_apply_preview_and_execute_promotes_opencode_safely() {
 #[serial_test::serial]
 fn cursor_sidecar_apply_is_profile_aware_and_preserves_user_owned_files() {
     let home = TestHome::new();
-    let cursor_root = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor");
+    let cursor_root = test_cursor_root(home.path());
     let profile_settings = cursor_root
         .join("User")
         .join("profiles")
@@ -3978,12 +3970,7 @@ fn cursor_sidecar_apply_is_profile_aware_and_preserves_user_owned_files() {
 #[serial_test::serial]
 fn cursor_sidecar_apply_rejects_stale_or_wrong_confirmation() {
     let home = TestHome::new();
-    let sidecar = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Cursor")
-        .join(super::SWITCHBOARD_ROUTING_FILE);
+    let sidecar = test_cursor_root(home.path()).join(super::SWITCHBOARD_ROUTING_FILE);
     fs::create_dir_all(sidecar.parent().unwrap()).unwrap();
     fs::write(&sidecar, "first\n").unwrap();
     let preview = super::preview_managed_config_apply(super::CURSOR_SIDECAR_APPLY_RECORD_ID)
@@ -4069,12 +4056,7 @@ fn managed_config_apply_preview_and_execute_promotes_zed_rollback_safely() {
 // lifecycle-intent: preview,backup,rollback
 fn managed_config_apply_preview_and_execute_promotes_windsurf_rollback_safely() {
     let home = TestHome::new();
-    let windsurf_dir = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Windsurf")
-        .join("User");
+    let windsurf_dir = test_windsurf_root(home.path()).join("User");
     fs::create_dir_all(&windsurf_dir).unwrap();
     let settings_json = windsurf_dir.join("settings.json");
     let original = serde_json::json!({
@@ -4090,9 +4072,11 @@ fn managed_config_apply_preview_and_execute_promotes_windsurf_rollback_safely() 
     let preview =
         super::preview_managed_config_apply("windsurf-routing").expect("preview windsurf apply");
     assert_eq!(preview.record_id, "windsurf-routing");
-    assert!(preview
-        .target_path
-        .ends_with("Application Support/Windsurf/User/settings.json"));
+    assert!(preview.target_path.ends_with(if cfg!(target_os = "linux") {
+        ".config/Windsurf/User/settings.json"
+    } else {
+        "Application Support/Windsurf/User/settings.json"
+    }));
     assert!(preview.current_state.contains("Quiet Light"));
     assert!(preview.proposed_state.contains("anthropic.baseUrl"));
     assert!(preview.rollback_preview.contains("Rollback Center"));
@@ -4200,12 +4184,7 @@ fn managed_rollback_rejects_backup_outside_opencode_config_directory() {
 fn managed_rollback_rejects_backup_outside_promoted_editor_config_directories() {
     let home = TestHome::new();
 
-    let windsurf_dir = home
-        .path()
-        .join("Library")
-        .join("Application Support")
-        .join("Windsurf")
-        .join("User");
+    let windsurf_dir = test_windsurf_root(home.path()).join("User");
     fs::create_dir_all(&windsurf_dir).unwrap();
     fs::write(windsurf_dir.join("settings.json"), "{}").unwrap();
     super::apply_client_setup("windsurf").expect("apply windsurf");

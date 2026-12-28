@@ -537,7 +537,10 @@ impl WorkbenchPlanHeadStore {
         NewLedgerId: Fn() -> String,
     {
         let Some(bytes) = read_regular_file(&self.path)? else {
-            return Ok((WorkbenchPlanHeadLedger::empty_with_identity(new_ledger_id)?, None));
+            return Ok((
+                WorkbenchPlanHeadLedger::empty_with_identity(new_ledger_id)?,
+                None,
+            ));
         };
         if bytes.len() > MAX_PLAN_HEAD_LEDGER_BYTES {
             bail!("Workbench current-plan ledger exceeds its byte cap");

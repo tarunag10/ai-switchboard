@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBundleCommand": "true"
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage"],
+    "createUpdaterArtifacts": false,
+    "category": "DeveloperTool",
+    "publisher": "Tarun Agarwal",
+    "homepage": "https://github.com/tarunag10/ai-switchboard",
+    "license": "MIT",
+    "shortDescription": "Local-first switchboard for AI coding-agent routing and token savings.",
+    "longDescription": "AI Switchboard is a local-first Linux desktop switchboard that routes coding agents (Claude Code, Codex, OpenCode, Cursor, and other OpenAI/Anthropic-compatible clients) through a local Headroom proxy, compresses shell output with RTK, and shows token savings, Doctor repairs, and one-click rollback.",
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/ai-switchboard.desktop"
+      },
+      "rpm": {
+        "desktopTemplate": "linux/ai-switchboard.desktop"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  }
+}

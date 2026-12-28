@@ -2404,6 +2404,52 @@ fn user_home_dir() -> PathBuf {
         .unwrap_or_else(std::env::temp_dir)
 }
 
+#[cfg(target_os = "linux")]
+fn launch_agent_runtime_status() -> LaunchAgentRuntimeStatus {
+    // On Linux the login item is an XDG autostart desktop entry written by
+    // tauri-plugin-autostart (app name pinned to `ai-switchboard` in lib.rs).
+    const APP_ID: &str = "ai-switchboard";
+    let config_home = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| user_home_dir().join(".config"));
+    let autostart_dir = config_home.join("autostart");
+    let managed_path = autostart_dir.join(format!("{APP_ID}.desktop"));
+    let installed = managed_path.exists();
+    let (loaded, load_detail) = if installed {
+        (
+            Some(true),
+            Some(format!(
+                "XDG autostart entry present at {} (starts the app with --autostart at login).",
+                managed_path.display()
+            )),
+        )
+    } else {
+        (
+            Some(false),
+            Some(format!(
+                "No XDG autostart entry at {}.",
+                managed_path.display()
+            )),
+        )
+    };
+    LaunchAgentRuntimeStatus {
+        installed,
+        path: Some(managed_path.display().to_string()),
+        label: APP_ID.to_string(),
+        loaded,
+        load_detail,
+        legacy_installed: false,
+        legacy_path: None,
+        legacy_label: "Headroom".to_string(),
+        legacy_loaded: None,
+        legacy_load_detail: Some(
+            "Legacy launchd plists are macOS-only and do not apply on Linux.".to_string(),
+        ),
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
 fn launch_agent_runtime_status() -> LaunchAgentRuntimeStatus {
     const APP_BUNDLE_ID: &str = "com.tarunagarwal.mac-ai-switchboard";
     const LEGACY_LABEL: &str = "Headroom";
@@ -2426,6 +2472,7 @@ fn launch_agent_runtime_status() -> LaunchAgentRuntimeStatus {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn launch_agent_loaded_status(label: &str) -> (Option<bool>, Option<String>) {
     #[cfg(target_os = "macos")]
     {

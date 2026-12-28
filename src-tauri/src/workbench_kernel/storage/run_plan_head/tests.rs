@@ -149,7 +149,9 @@ fn identity_provider_supplies_a_deterministic_ledger_id() {
         ledger.ledger_id,
         "workbench-plan-head-ledger:00000000-0000-4000-8000-000000000001"
     );
-    ledger.validate().expect("injected ledger id must stay valid");
+    ledger
+        .validate()
+        .expect("injected ledger id must stay valid");
     assert_eq!(head.head_id, ledger.current_heads[&head.session_id].head_id);
 }
 

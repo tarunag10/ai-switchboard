@@ -583,16 +583,22 @@ pub fn run() {
 
     let state = AppState::new().expect("failed to create app state");
 
+    #[cfg(target_os = "linux")]
+    let autostart_plugin = tauri_plugin_autostart::Builder::new()
+        .app_name("ai-switchboard")
+        .args([AUTOSTART_LAUNCH_ARG])
+        .build();
+    #[cfg(not(target_os = "linux"))]
+    let autostart_plugin = tauri_plugin_autostart::Builder::new()
+        .args([AUTOSTART_LAUNCH_ARG])
+        .build();
+
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // Second launch: focus the existing window and exit the new process.
             let _ = show_launcher_window(app);
         }))
-        .plugin(
-            tauri_plugin_autostart::Builder::new()
-                .args([AUTOSTART_LAUNCH_ARG])
-                .build(),
-        )
+        .plugin(autostart_plugin)
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
@@ -1846,6 +1852,7 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     #[serial_test::serial]
     fn dedicated_cleanup_rollback_removes_managed_launch_agents_only() {
@@ -1893,6 +1900,122 @@ mod tests {
         assert!(!managed.exists());
         assert!(!legacy.exists());
         assert!(unrelated.exists());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[serial_test::serial]
+    fn dedicated_cleanup_rollback_removes_xdg_autostart_entry_only() {
+        let scratch = tempfile::tempdir().expect("scratch");
+        let _guard = AppStorageEnvGuard::isolated(scratch.path());
+        let config_home = scratch.path().join(".config");
+        let prev_config = std::env::var_os("XDG_CONFIG_HOME");
+        std::env::set_var("XDG_CONFIG_HOME", &config_home);
+        let autostart = config_home.join("autostart");
+        std::fs::create_dir_all(&autostart).expect("create autostart dir");
+        let managed = autostart.join("ai-switchboard.desktop");
+        let legacy = autostart.join("AI Switchboard.desktop");
+        let unrelated = autostart.join("com.example.other.desktop");
+        std::fs::write(
+            &managed,
+            "[Desktop Entry]\nExec=/usr/bin/ai-switchboard --autostart\n",
+        )
+        .expect("write managed");
+        std::fs::write(&legacy, "[Desktop Entry]\nExec=/usr/bin/ai-switchboard\n")
+            .expect("write legacy");
+        std::fs::write(&unrelated, "[Desktop Entry]\n").expect("write unrelated");
+
+        let preview = crate::dedicated_cleanup_rollback::preview_dedicated_cleanup_rollback_inner(
+            None,
+            "login-item".to_string(),
+        )
+        .expect("preview");
+        assert_eq!(preview.status, ManagedRollbackExecutionStatus::Ready);
+        assert!(preview.target_path.contains("ai-switchboard.desktop"));
+        assert!(preview.evidence.join(" ").contains("autostart"));
+
+        let result = crate::dedicated_cleanup_rollback::execute_dedicated_cleanup_rollback_inner(
+            None,
+            "login-item".to_string(),
+            preview.confirmation_phrase,
+        )
+        .expect("execute cleanup");
+        assert!(!managed.exists());
+        assert!(!legacy.exists());
+        assert!(unrelated.exists());
+
+        match prev_config {
+            Some(value) => std::env::set_var("XDG_CONFIG_HOME", value),
+            None => std::env::remove_var("XDG_CONFIG_HOME"),
+        }
+        let _ = result;
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[serial_test::serial]
+    fn dedicated_cleanup_rollback_removes_linux_app_state_only() {
+        let scratch = tempfile::tempdir().expect("scratch");
+        let _guard = AppStorageEnvGuard::isolated(scratch.path());
+        let config_home = scratch.path().join(".config");
+        let cache_home = scratch.path().join(".cache");
+        let prev_config = std::env::var_os("XDG_CONFIG_HOME");
+        let prev_cache = std::env::var_os("XDG_CACHE_HOME");
+        std::env::set_var("XDG_CONFIG_HOME", &config_home);
+        std::env::set_var("XDG_CACHE_HOME", &cache_home);
+
+        let app_dir = crate::storage::app_data_dir();
+        std::fs::create_dir_all(&app_dir).expect("create app storage");
+        std::fs::write(app_dir.join("runtime.json"), "{}").expect("write app storage");
+        let autostart = config_home.join("autostart/ai-switchboard.desktop");
+        let webkit = scratch
+            .path()
+            .join("com.tarunagarwal.mac-ai-switchboard/data");
+        let cache = cache_home.join("com.tarunagarwal.mac-ai-switchboard/cache");
+        let logs = scratch.path().join("headroom/mac-ai-switchboard.log");
+        for path in [&autostart, &webkit, &cache, &logs] {
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
+            std::fs::write(path, "state").expect("write state");
+        }
+
+        let preview = crate::dedicated_cleanup_rollback::preview_dedicated_cleanup_rollback_inner(
+            None,
+            "app-state".to_string(),
+        )
+        .expect("preview");
+        assert_eq!(preview.status, ManagedRollbackExecutionStatus::Ready);
+        assert_eq!(
+            preview.confirmation_phrase,
+            "Delete com.tarunagarwal.mac-ai-switchboard app state"
+        );
+
+        let result = crate::dedicated_cleanup_rollback::execute_dedicated_cleanup_rollback_inner(
+            None,
+            "app-state".to_string(),
+            preview.confirmation_phrase,
+        )
+        .expect("execute cleanup");
+        assert!(!autostart.exists());
+        assert!(!webkit.exists());
+        assert!(!cache.exists());
+        assert!(!scratch.path().join("headroom").exists());
+        assert!(
+            app_dir.exists(),
+            "managed runtime storage stays for its own row"
+        );
+        assert!(result
+            .verification
+            .join(" ")
+            .contains("App-state cleanup completed"));
+
+        match prev_config {
+            Some(value) => std::env::set_var("XDG_CONFIG_HOME", value),
+            None => std::env::remove_var("XDG_CONFIG_HOME"),
+        }
+        match prev_cache {
+            Some(value) => std::env::set_var("XDG_CACHE_HOME", value),
+            None => std::env::remove_var("XDG_CACHE_HOME"),
+        }
     }
 
     #[test]
@@ -1999,6 +2122,7 @@ mod tests {
             .contains("App support storage"));
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     #[serial_test::serial]
     fn dedicated_cleanup_rollback_removes_app_state_only() {

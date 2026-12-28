@@ -9,9 +9,8 @@ use crate::client_connectors::{
 };
 use crate::client_detection::{
     detect_aider_client, detect_amazon_q_client, detect_claude_code_client, detect_codex_client,
-    detect_continue_client, detect_gemini_cli_client, detect_goose_client,
-    detect_grok_cli_client, detect_opencode_client, detect_qwen_code_client,
-    detect_windsurf_client, detect_zed_ai_client,
+    detect_continue_client, detect_gemini_cli_client, detect_goose_client, detect_grok_cli_client,
+    detect_opencode_client, detect_qwen_code_client, detect_windsurf_client, detect_zed_ai_client,
 };
 use crate::client_footprint::get_managed_footprint;
 use crate::client_setup_apply::{apply_client_setup, disable_client_setup, verify_client_setup};

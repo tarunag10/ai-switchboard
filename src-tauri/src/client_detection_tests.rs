@@ -154,8 +154,13 @@ fn planned_cli_compatibility_report_collects_existing_config_surfaces_and_eviden
 #[serial_test::serial]
 fn detect_windsurf_client_reads_profile_settings_under_temp_home() {
     let home = HomeGuard::new();
+    let windsurf_rel = if cfg!(target_os = "linux") {
+        ".config/Windsurf"
+    } else {
+        "Library/Application Support/Windsurf"
+    };
     let settings = home.write(
-        "Library/Application Support/Windsurf/User/settings.json",
+        &format!("{windsurf_rel}/User/settings.json"),
         r#"{"anthropic.baseUrl":"http://127.0.0.1:6767"}"#,
     );
 
@@ -166,13 +171,10 @@ fn detect_windsurf_client_reads_profile_settings_under_temp_home() {
         status.health,
         crate::models::ClientHealth::Attention
     ));
-    assert!(status.notes.iter().any(|note| note.contains(
-        &home
-            .path()
-            .join("Library/Application Support/Windsurf")
-            .display()
-            .to_string()
-    )));
+    assert!(status
+        .notes
+        .iter()
+        .any(|note| note.contains(&home.path().join(windsurf_rel).display().to_string())));
     assert!(status
         .notes
         .iter()

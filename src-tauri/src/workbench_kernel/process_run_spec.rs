@@ -106,10 +106,7 @@ mod tests {
         )
         .expect("create process run spec");
         assert_eq!(first, second);
-        first
-            .0
-            .validate()
-            .expect("validate shared core spec");
+        first.0.validate().expect("validate shared core spec");
         assert_eq!(
             first.run_id,
             switchboard_core::process_run_spec::process_run_id_for(

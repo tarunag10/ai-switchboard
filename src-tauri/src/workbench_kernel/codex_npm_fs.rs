@@ -384,13 +384,36 @@ fn require_safe_metadata(
     if metadata.uid() != expected_user_id && metadata.uid() != 0 {
         return Err(CodexNpmFsError::OwnershipRejected);
     }
-    if metadata.mode() & 0o6022 != 0 {
+    let mode = metadata.mode();
+    // setuid/setgid and world-writable bits are never acceptable.
+    if mode & 0o6002 != 0 {
+        return Err(CodexNpmFsError::PermissionsRejected);
+    }
+    // Group-writable entries are only tolerated on Linux when the group is the
+    // caller's own primary (user-private) group: Ubuntu/Fedora default to
+    // umask 002, so `npm install` legitimately writes 0664 files and 0775
+    // directories there. macOS keeps the strict 0o6022 mask.
+    if mode & 0o0020 != 0 && !group_write_is_user_private(metadata.gid()) {
         return Err(CodexNpmFsError::PermissionsRejected);
     }
     if metadata.dev() != expected_device {
         return Err(CodexNpmFsError::CrossDeviceRejected);
     }
     Ok(())
+}
+
+fn group_write_is_user_private(group_id: u32) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        // The primary group of the current user is private on user-private-group
+        // systems, so owner-group write does not grant another user write access.
+        group_id == unsafe { libc::getgid() }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = group_id;
+        false
+    }
 }
 
 fn require_unchanged_metadata(

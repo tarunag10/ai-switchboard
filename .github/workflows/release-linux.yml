@@ -1,0 +1,134 @@
+name: Release Linux
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-linux:
+    name: Build Linux bundles (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            curl \
+            file \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            pkg-config \
+            wget
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri -> target
+            crates/switchboard-cli -> target
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend typecheck and tests
+        run: |
+          npx tsc --noEmit
+          npm run test
+
+      - name: Rust tests (serial, CI parity)
+        run: cargo test --manifest-path src-tauri/Cargo.toml -- --test-threads=1
+
+      - name: Build Linux bundles (deb + AppImage)
+        run: ./scripts/build-linux.sh
+        env:
+          AI_SWITCHBOARD_LINUX_BUNDLES: deb,appimage
+
+      - name: Verify Linux bundle contract and artifacts
+        run: npm run check:linux-bundle -- --require-artifacts
+
+      - name: Build native switchboard CLI
+        run: cargo build --locked --release --manifest-path crates/switchboard-cli/Cargo.toml
+
+      - name: Stage release artifacts
+        run: |
+          mkdir -p release-artifacts
+          cp dist/linux/*.deb dist/linux/*.AppImage release-artifacts/ 2>/dev/null || true
+          cp crates/switchboard-cli/target/release/switchboard switchboard-linux-${{ matrix.arch }} 2>/dev/null \
+            || cp target/release/switchboard switchboard-linux-${{ matrix.arch }}
+          cp switchboard-linux-${{ matrix.arch }} release-artifacts/
+          # Per-arch checksum manifest so the two matrix legs do not overwrite
+          # each other's SHA256SUMS when uploaded to the same release.
+          (cd release-artifacts && sha256sum * > SHA256SUMS-linux-${{ matrix.arch }})
+          ls -la release-artifacts
+
+      - name: Upload Linux bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-switchboard-linux-${{ matrix.arch }}
+          path: release-artifacts/*
+          retention-days: 14
+
+  publish:
+    name: Attach artifacts to GitHub Release
+    needs: build-linux
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download x86_64 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ai-switchboard-linux-x86_64
+          path: release-assets/x86_64
+      - name: Download aarch64 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ai-switchboard-linux-aarch64
+          path: release-assets/aarch64
+      - name: Create or update release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "${TAG}" >/dev/null 2>&1 || gh release create "${TAG}" --title "AI Switchboard ${TAG}" --notes "Linux desktop bundles (deb + AppImage) and native switchboard CLI."
+          for dir in release-assets/x86_64 release-assets/aarch64; do
+            for file in "${dir}"/*; do
+              gh release upload "${TAG}" "${file}" --clobber
+            done
+          done

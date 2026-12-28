@@ -152,10 +152,27 @@ fn sidecar_root(client_id: &str) -> Result<PathBuf> {
     let spec = planned_sidecar_spec(client_id)
         .ok_or_else(|| anyhow::anyhow!("No Switchboard sidecar is configured for {client_id}."))?;
     let mut path = crate::client_paths::home_dir();
-    for part in spec.config_dir {
+    for part in platform_config_dir_parts(spec.config_dir) {
         path = path.join(part);
     }
     Ok(path)
+}
+
+/// macOS editors such as Cursor and Windsurf store settings under
+/// `~/Library/Application Support/<App>`; on Linux the same editors use
+/// `~/.config/<App>`. Map those directory parts so sidecar routing files and
+/// the footprint report land in the location the app actually reads.
+fn platform_config_dir_parts(config_dir: &[&'static str]) -> Vec<&'static str> {
+    #[cfg(target_os = "linux")]
+    {
+        if config_dir.len() == 3
+            && config_dir[0] == "Library"
+            && config_dir[1] == "Application Support"
+        {
+            return vec![".config", config_dir[2]];
+        }
+    }
+    config_dir.to_vec()
 }
 
 pub fn routing_path_display_suffix() -> &'static str {
