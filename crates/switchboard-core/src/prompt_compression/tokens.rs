@@ -80,12 +80,12 @@ fn estimate_word(word: &str) -> f64 {
             previous_kind = None;
             continue;
         }
-        let boundary = match (previous_kind, kind) {
-            (Some(WordKind::Lower), WordKind::Upper) => true,
-            (Some(WordKind::Letter), WordKind::Digit)
-            | (Some(WordKind::Digit), WordKind::Letter) => true,
-            _ => false,
-        };
+        let boundary = matches!(
+            (previous_kind, kind),
+            (Some(WordKind::Lower), WordKind::Upper)
+                | (Some(WordKind::Letter), WordKind::Digit)
+                | (Some(WordKind::Digit), WordKind::Letter)
+        );
         if boundary {
             total += piece_cost(&current);
             current.clear();

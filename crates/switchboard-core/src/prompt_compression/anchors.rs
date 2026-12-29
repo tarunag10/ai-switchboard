@@ -30,28 +30,33 @@ impl AnchorSet {
 pub fn fenced_ranges(text: &str) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
     let mut offset = 0usize;
-    let mut open: Option<(usize, u8)> = None;
+    let mut open: Option<(usize, u8, usize)> = None;
     for line in text.split_inclusive('\n') {
         let trimmed = line.trim_start();
-        let fence_char = trimmed.as_bytes().first().copied();
-        let is_fence = matches!(fence_char, Some(b'`') | Some(b'~'))
-            && trimmed
+        let marker = trimmed.as_bytes().first().copied();
+        let width = marker.map_or(0, |marker| {
+            trimmed
                 .as_bytes()
                 .iter()
-                .take_while(|b| **b == fence_char.unwrap())
+                .take_while(|b| **b == marker)
                 .count()
-                >= 3;
-        if let Some((start, marker)) = open {
-            if is_fence && fence_char == Some(marker) {
+        });
+        let is_fence = matches!(marker, Some(b'`' | b'~')) && width >= 3;
+        if let Some((start, open_marker, open_width)) = open {
+            if is_fence
+                && marker == Some(open_marker)
+                && width >= open_width
+                && trimmed[width..].trim().is_empty()
+            {
                 ranges.push((start, offset + line.len()));
                 open = None;
             }
         } else if is_fence {
-            open = Some((offset, fence_char.unwrap()));
+            open = Some((offset, marker.unwrap(), width));
         }
         offset += line.len();
     }
-    if let Some((start, _)) = open {
+    if let Some((start, _, _)) = open {
         ranges.push((start, text.len()));
     }
     ranges
@@ -156,11 +161,10 @@ fn extract_numbers(text: &str) -> Vec<String> {
         } else {
             while end < bytes.len() {
                 let b = bytes[end];
-                if b.is_ascii_digit() {
-                    end += 1;
-                } else if matches!(b, b'.' | b',' | b':' | b'_')
-                    && end + 1 < bytes.len()
-                    && bytes[end + 1].is_ascii_digit()
+                if b.is_ascii_digit()
+                    || (matches!(b, b'.' | b',' | b':' | b'_')
+                        && end + 1 < bytes.len()
+                        && bytes[end + 1].is_ascii_digit())
                 {
                     end += 1;
                 } else {

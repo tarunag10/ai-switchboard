@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import {
+  canCopyCompressionResult,
   compressText,
   describeCompressionEngine,
   estimateSwitchboardTokens,
@@ -258,5 +259,21 @@ describe("compression helpers", () => {
     expect(verificationStatusLabel("pass")).toBe("Pass");
     expect(verificationStatusLabel("fail")).toBe("Fail");
     expect(verificationStatusLabel("skipped")).toBe("Not checked");
+  });
+});
+
+
+describe("strict copy admission", () => {
+  it("accepts only explicitly verified non-lossy results within the advisory budget", () => {
+    const legacy = parseCompressionResult(JSON.stringify(backendPayload()), "balanced");
+    expect(canCopyCompressionResult(legacy)).toBe(false);
+    const safe = {...legacy, compressedBytes: legacy.originalBytes, omittedSentences: 0, legend: null, passesApplied: [],
+      verification: {...legacy.verification, checks: ["preservation:byte_identical", "budget:met"]}};
+    expect(canCopyCompressionResult(safe)).toBe(true);
+    expect(canCopyCompressionResult({...safe, verification: {...safe.verification,
+      checks: ["preservation:byte_identical", "budget:exceeded"]}})).toBe(false);
+    expect(canCopyCompressionResult({...safe, verification: {...safe.verification,
+      anchorsPreserved: false}})).toBe(false);
+    expect(canCopyCompressionResult({...safe, passesApplied: ["alias_table"]})).toBe(false);
   });
 });

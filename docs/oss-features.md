@@ -55,9 +55,9 @@ the headless CLI of the packaged desktop binary.
   `inferred` / `unavailable`).
 
 - **SB-Compress prompt engine**: local, deterministic token-aware compression in
-  `crates/switchboard-core/src/prompt_compression` (lossless JSON/whitespace,
-  repeated-line folding, anchor-guarded extractive selection, reversible
-  identifier alias table, heuristic token estimator, verification evidence),
+  `crates/switchboard-core/src/prompt_compression` (verified lexical JSON compaction, exact arbitrary-text preservation,
+  fail-closed admission, heuristic token estimates and separate reversible
+  diagnostic run encoding; unsafe prompt selection and aliasing disabled),
   surfaced in the Optimization view's **Compression Studio** panel, Tauri
   commands (`compress_text`, `estimate_switchboard_tokens`,
   `get_compression_engine_info`) and CLI (`--compress-text`,

@@ -3,6 +3,12 @@ use crate::{
 };
 
 pub(crate) fn handle_headless_cli(args: &[String]) -> Option<i32> {
+    // Dispatch compression before scanning any legacy maintenance flags. The
+    // payload is untrusted data, even when it exactly equals a command flag.
+    if let Some(code) = handle_compression_cli(args) {
+        return Some(code);
+    }
+
     if args.iter().any(|arg| arg == "--print-managed-footprint") {
         match serde_json::to_string_pretty(&client_footprint::get_managed_footprint()) {
             Ok(report) => {
@@ -241,56 +247,88 @@ pub(crate) fn handle_headless_cli(args: &[String]) -> Option<i32> {
         return Some(print_text(rendered, "savings ledger"));
     }
 
-    if args
-        .iter()
-        .any(|arg| arg == "--print-compression-engine-info")
-    {
-        let info = switchboard_core::prompt_compression::engine_info();
-        return Some(print_json(&info, "compression engine info"));
-    }
+    None
+}
 
-    if let Some(index) = args.iter().position(|arg| arg == "--compress-text") {
-        let Some(text) = args.get(index + 1) else {
-            eprintln!("missing text for --compress-text");
-            return Some(2);
-        };
-        let mut options = switchboard_core::prompt_compression::CompressionOptions::default();
-        if let Some(mode_index) = args.iter().position(|arg| arg == "--compression-mode") {
-            let Some(mode) = args.get(mode_index + 1) else {
-                eprintln!("missing mode for --compression-mode (lossless, balanced, aggressive)");
+/// Compression arguments form an isolated command grammar. Never scan the
+/// payload for flags or dispatch mixed compression/maintenance commands.
+fn handle_compression_cli(args: &[String]) -> Option<i32> {
+    use switchboard_core::prompt_compression::{
+        compress_prompt, engine_info, CompressionMode, CompressionOptions,
+    };
+
+    match args.get(1).map(String::as_str) {
+        Some("--print-compression-engine-info") => {
+            if args.len() != 2 {
+                eprintln!("compression engine info takes no additional arguments");
                 return Some(2);
-            };
-            options.mode = match mode.to_ascii_lowercase().as_str() {
-                "lossless" => switchboard_core::prompt_compression::CompressionMode::Lossless,
-                "balanced" => switchboard_core::prompt_compression::CompressionMode::Balanced,
-                "aggressive" => switchboard_core::prompt_compression::CompressionMode::Aggressive,
-                other => {
-                    eprintln!("unknown compression mode '{other}'");
-                    return Some(2);
-                }
-            };
+            }
+            return Some(print_json(&engine_info(), "compression engine info"));
         }
-        if let Some(budget_index) = args.iter().position(|arg| arg == "--token-budget") {
-            let Some(raw) = args.get(budget_index + 1) else {
-                eprintln!("missing value for --token-budget");
+        Some("--compress-text") => {}
+        _ => {
+            if args.iter().skip(1).any(|arg| {
+                matches!(
+                    arg.as_str(),
+                    "--compress-text" | "--print-compression-engine-info"
+                )
+            }) {
+                eprintln!("compression command must be the first argument");
                 return Some(2);
-            };
-            match raw.parse::<u64>() {
-                Ok(value) => options.token_budget = Some(value),
-                Err(_) => {
-                    eprintln!("invalid token budget '{raw}'");
-                    return Some(2);
+            }
+            return None;
+        }
+    }
+    let Some(text) = args.get(2) else {
+        eprintln!("missing text for --compress-text");
+        return Some(2);
+    };
+    let mut options = CompressionOptions::default();
+    let mut seen_mode = false;
+    let mut seen_budget = false;
+    let mut flags = args.iter().skip(3);
+    while let Some(flag) = flags.next() {
+        match flag.as_str() {
+            "--compression-mode" if !seen_mode => {
+                seen_mode = true;
+                options.mode = match flags
+                    .next()
+                    .map(|mode| mode.to_ascii_lowercase())
+                    .as_deref()
+                {
+                    Some("lossless") => CompressionMode::Lossless,
+                    Some("balanced") => CompressionMode::Balanced,
+                    Some("aggressive") => CompressionMode::Aggressive,
+                    _ => {
+                        eprintln!("invalid or missing compression mode");
+                        return Some(2);
+                    }
+                };
+            }
+            "--token-budget" if !seen_budget => {
+                seen_budget = true;
+                match flags.next().and_then(|raw| raw.parse::<u64>().ok()) {
+                    Some(value) if value > 0 => options.token_budget = Some(value),
+                    _ => {
+                        eprintln!("token budget must be a positive whole number");
+                        return Some(2);
+                    }
                 }
             }
+            _ => {
+                eprintln!("unexpected or duplicate compression argument");
+                return Some(2);
+            }
         }
-        let rendered = serde_json::to_string_pretty(
-            &switchboard_core::prompt_compression::compress_prompt(text, options),
-        )
-        .map_err(|err| format!("serializing compression result: {err}"));
-        return Some(print_text(rendered, "compression result"));
     }
-
-    None
+    let result = compress_prompt(text, options);
+    let admitted = result.is_admitted();
+    let code = print_json(&result, "compression result");
+    if code == 0 && !admitted {
+        eprintln!("compression not admitted: preservation or budget requirement not met");
+        return Some(3);
+    }
+    Some(code)
 }
 
 fn print_json<T: serde::Serialize>(value: &T, label: &str) -> i32 {
@@ -338,5 +376,89 @@ mod tests {
         ];
 
         assert_eq!(handle_headless_cli(&args), Some(2));
+    }
+
+    #[test]
+    fn compression_cli_refuses_over_budget_prompt() {
+        let args = [
+            "mac-ai-switchboard",
+            "--compress-text",
+            "Never deploy without approval.",
+            "--compression-mode",
+            "aggressive",
+            "--token-budget",
+            "1",
+        ]
+        .map(str::to_string);
+        assert_eq!(handle_headless_cli(&args), Some(3));
+    }
+
+    #[test]
+    fn compression_cli_accepts_verified_prompt() {
+        let args = [
+            "mac-ai-switchboard",
+            "--compress-text",
+            "Never deploy without approval.",
+            "--token-budget",
+            "1000",
+        ]
+        .map(str::to_string);
+        assert_eq!(handle_headless_cli(&args), Some(0));
+    }
+    #[test]
+    fn compression_cli_does_not_dispatch_prompt_text_as_flags() {
+        // Test the isolated parser, not maintenance handlers that can write
+        // state. A valid literal flag must be treated as a prompt.
+        for payload in [
+            "--doctor-reset",
+            "--disable-routing",
+            "--token-budget",
+            "--compress-text",
+        ] {
+            let args = ["mac-ai-switchboard", "--compress-text", payload].map(str::to_string);
+            assert_eq!(super::handle_compression_cli(&args), Some(0));
+        }
+    }
+
+    #[test]
+    fn compression_cli_rejects_ambiguous_or_duplicate_commands() {
+        for args in [
+            vec![
+                "mac-ai-switchboard",
+                "--doctor-reset",
+                "--compress-text",
+                "hello",
+            ],
+            vec![
+                "mac-ai-switchboard",
+                "--compress-text",
+                "hello",
+                "--doctor-reset",
+            ],
+            vec![
+                "mac-ai-switchboard",
+                "--compress-text",
+                "hello",
+                "--token-budget",
+                "0",
+            ],
+            vec![
+                "mac-ai-switchboard",
+                "--compress-text",
+                "hello",
+                "--compression-mode",
+                "lossless",
+                "--compression-mode",
+                "aggressive",
+            ],
+            vec![
+                "mac-ai-switchboard",
+                "--print-compression-engine-info",
+                "--doctor-reset",
+            ],
+        ] {
+            let args: Vec<String> = args.into_iter().map(str::to_string).collect();
+            assert_eq!(super::handle_compression_cli(&args), Some(2));
+        }
     }
 }
