@@ -78,7 +78,7 @@ mod tests {
         let info = get_compression_engine_info();
         assert_eq!(info.engine, "SB-Compress");
         assert_eq!(info.modes, vec!["lossless", "balanced", "aggressive"]);
-        assert!(info.passes.contains(&"alias_table".to_string()));
+        assert_eq!(info.passes, vec!["json_minify"]);
     }
 
     #[test]

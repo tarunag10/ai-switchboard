@@ -1,6 +1,7 @@
 import { Copy, Scissors } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import {
+  canCopyCompressionResult,
   compressionModeDescriptions,
   compressionModeLabels,
   compressionModes,
@@ -25,7 +26,7 @@ function savingsSummary(result: CompressionResult): string {
 
 export function CompressionStudioPanel() {
   const [text, setText] = useState("");
-  const [mode, setMode] = useState<CompressionMode>("balanced");
+  const [mode, setMode] = useState<CompressionMode>("lossless");
   const [tokenBudget, setTokenBudget] = useState("");
   const [keepPhrases, setKeepPhrases] = useState("");
   const [engineInfo, setEngineInfo] = useState<CompressionEngineInfo | null>(null);
@@ -43,6 +44,7 @@ export function CompressionStudioPanel() {
   async function runCompression() {
     setError(null);
     setCopyStatus(null);
+    setResult(null);
     if (text.trim().length === 0) {
       setError("Enter some text to compress.");
       return;
@@ -65,6 +67,7 @@ export function CompressionStudioPanel() {
 
   async function copyOutput(output: string) {
     setCopyStatus(null);
+    if (!result || !canCopyCompressionResult(result) || compressing) return;
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error("Clipboard is unavailable in this environment.");
@@ -112,7 +115,8 @@ export function CompressionStudioPanel() {
           placeholder="Paste prompt text, logs, or documents…"
           rows={6}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          disabled={compressing}
+          onChange={(event) => { setText(event.target.value); setResult(null); setCopyStatus(null); }}
         />
       </label>
 
@@ -124,7 +128,8 @@ export function CompressionStudioPanel() {
         <select
           aria-label="Compression mode"
           value={mode}
-          onChange={(event) => setMode(event.target.value as CompressionMode)}
+          disabled={compressing}
+          onChange={(event) => { setMode(event.target.value as CompressionMode); setResult(null); setCopyStatus(null); }}
         >
           {compressionModes.map((option) => (
             <option key={option} value={option}>
@@ -138,7 +143,7 @@ export function CompressionStudioPanel() {
         <span className="optimize-project-row__main">
           <span className="optimize-project-row__name">Token budget</span>
           <span className="optimize-minimal__meta">
-            Optional target; leave blank to use the mode default.
+            Optional advisory target. The engine will not remove unverified content to reach it.
           </span>
         </span>
         <input
@@ -146,7 +151,8 @@ export function CompressionStudioPanel() {
           inputMode="numeric"
           placeholder="Optional"
           value={tokenBudget}
-          onChange={(event) => setTokenBudget(event.target.value)}
+          disabled={compressing}
+          onChange={(event) => { setTokenBudget(event.target.value); setResult(null); setCopyStatus(null); }}
         />
       </label>
 
@@ -161,7 +167,8 @@ export function CompressionStudioPanel() {
           aria-label="Keep phrases"
           placeholder="e.g. rollback, incident-42"
           value={keepPhrases}
-          onChange={(event) => setKeepPhrases(event.target.value)}
+          disabled={compressing}
+          onChange={(event) => { setKeepPhrases(event.target.value); setResult(null); setCopyStatus(null); }}
         />
       </label>
 
@@ -179,7 +186,7 @@ export function CompressionStudioPanel() {
           className="secondary-button secondary-button--small"
           type="button"
           onClick={() => void copyOutput(compressedOutput)}
-          disabled={!result}
+          disabled={!result || compressing || !canCopyCompressionResult(result)}
         >
           <Copy weight="bold" size={12} aria-hidden="true" />
           Copy output
@@ -202,6 +209,13 @@ export function CompressionStudioPanel() {
 
       {result ? (
         <>
+          {!canCopyCompressionResult(result) ? (
+            <p role="status" className="optimize-minimal__meta">
+              {result.verification.checks.includes("budget:exceeded")
+                ? "Estimated budget exceeded. Required content was not removed; copying is disabled."
+                : "Verified preservation is unavailable. Copying is disabled."}
+            </p>
+          ) : null}
           <div className="compression-overview__totals" aria-live="polite">
             <strong>
               {`${formatCount(result.estimatedTokensBefore)} → ${formatCount(result.estimatedTokensAfter)} estimated tokens`}

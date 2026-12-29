@@ -301,7 +301,7 @@ fn length_symbol(len: u16) -> usize {
 }
 
 fn symbol_length(sym: usize) -> Option<u16> {
-    if sym >= LITERAL_SYMBOLS && sym < SYMBOL_COUNT {
+    if (LITERAL_SYMBOLS..SYMBOL_COUNT).contains(&sym) {
         Some((sym - LITERAL_SYMBOLS + MIN_MATCH_LEN) as u16)
     } else {
         None
@@ -340,9 +340,9 @@ pub fn encode_tokens(tokens: &[Token]) -> Vec<u8> {
     let codes = canonical_codes(&lengths);
 
     let mut table: Vec<(u16, u8)> = Vec::new();
-    for sym in 0..ALPHABET {
-        if lengths[sym] > 0 {
-            table.push((sym as u16, lengths[sym]));
+    for (sym, &length) in lengths.iter().enumerate() {
+        if length > 0 {
+            table.push((sym as u16, length));
         }
     }
 
@@ -422,7 +422,7 @@ pub fn decode_payload(payload: &[u8], expected_len: usize) -> Result<Vec<u8>, Co
             }
         }
         for bucket in decode.iter_mut() {
-            bucket.sort_by(|a, b| a.0.cmp(&b.0));
+            bucket.sort_by_key(|entry| entry.0);
         }
     }
 
@@ -454,11 +454,7 @@ pub fn decode_payload(payload: &[u8], expected_len: usize) -> Result<Vec<u8>, Co
             if distance == 0 || distance > out.len() {
                 return Err(CompressionError::InvalidDistance);
             }
-            if out
-                .len()
-                .checked_add(len)
-                .map_or(true, |v| v > expected_len)
-            {
+            if out.len().checked_add(len).is_none_or(|v| v > expected_len) {
                 return Err(CompressionError::InvalidMatchLength);
             }
             for _ in 0..len {

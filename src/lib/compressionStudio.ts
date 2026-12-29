@@ -11,9 +11,9 @@ export const compressionModeLabels: Record<CompressionMode, string> = {
 };
 
 export const compressionModeDescriptions: Record<CompressionMode, string> = {
-  lossless: "Removes only redundant whitespace and formatting; wording stays intact.",
-  balanced: "Trims filler and low-signal sentences while keeping anchors, numbers, and identifiers.",
-  aggressive: "Keeps anchors, constraints, and high-signal clauses only; review the output before use.",
+  lossless: "Preserves prompt bytes; compacts only verified whole-document JSON.",
+  balanced: "Compatibility mode: unverified prose, log folding and omissions are disabled.",
+  aggressive: "Compatibility mode: identifier aliases and lossy transformations are disabled.",
 };
 
 export interface CompressionOptions {
@@ -203,6 +203,22 @@ export function describeCompressionEngine(info: CompressionEngineInfo): string {
   const modes = info.modes.length > 0 ? info.modes.join(", ") : "no declared modes";
   const passes = `${info.passes.length} pass${info.passes.length === 1 ? "" : "es"}`;
   return `${label || "Compression engine"} · ${modes} · ${passes}`;
+}
+
+/** Reject legacy, incomplete or over-budget results for clipboard use. */
+export function canCopyCompressionResult(result: CompressionResult): boolean {
+  const v = result.verification;
+  const exact = v.checks.includes("preservation:byte_identical") &&
+    result.passesApplied.length === 0 && result.originalBytes === result.compressedBytes;
+  const json = v.checks.includes("preservation:json_lexemes_identical") &&
+    v.jsonValid === true && result.passesApplied.length === 1 && result.passesApplied[0] === "json_minify";
+  const budgetOkay = !v.checks.includes("budget:exceeded") &&
+    (v.checks.includes("budget:met") || v.checks.includes("budget:not_requested"));
+  return v.anchorsPreserved && v.numbersPreserved && v.identifiersPreserved &&
+    v.jsonValid !== false && result.omittedSentences === 0 && result.legend === null &&
+    result.compressedBytes <= result.originalBytes &&
+    result.estimatedTokensAfter <= result.estimatedTokensBefore &&
+    !v.checks.includes("preservation:unverified") && (exact || json) && budgetOkay;
 }
 
 export function verificationRows(verification: CompressionVerification): VerificationRow[] {

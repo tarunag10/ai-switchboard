@@ -40,7 +40,12 @@ fn collect_rust_sources(directory: &Path, files: &mut Vec<PathBuf>) {
 #[test]
 fn manifest_is_exactly_the_reviewed_read_only_dependency_set() {
     let manifest = fs::read_to_string(crate_root().join("Cargo.toml")).expect("manifest");
-    assert_eq!(manifest, EXPECTED_MANIFEST);
+    // Git may check out text files with CRLF on Windows. Keep every other
+    // byte of the exact dependency contract under test.
+    assert_eq!(
+        manifest.replace("\r\n", "\n"),
+        EXPECTED_MANIFEST.replace("\r\n", "\n")
+    );
     for forbidden in [
         "tauri", "tokio", "reqwest", "ureq", "hyper", "rusqlite", "dirs", "keyring", "libc", "nix",
         "clap",
@@ -61,13 +66,15 @@ fn production_source_has_no_file_process_network_or_provider_surface() {
         .map(|path| {
             path.strip_prefix(crate_root())
                 .expect("crate-relative source")
-                .to_string_lossy()
-                .into_owned()
+                .to_path_buf()
         })
         .collect::<BTreeSet<_>>();
     assert_eq!(
         paths,
-        BTreeSet::from(["src/lib.rs".to_string(), "src/main.rs".to_string()])
+        BTreeSet::from([
+            Path::new("src").join("lib.rs"),
+            Path::new("src").join("main.rs")
+        ])
     );
 
     for path in files {

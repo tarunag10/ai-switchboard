@@ -82,7 +82,7 @@ describe("CompressionStudioPanel", () => {
     expect(await screen.findByText("120 → 80 estimated tokens")).toBeInTheDocument();
     expect(compress).toHaveBeenCalledWith(
       "Team meeting notes with filler sentences that can be removed safely.",
-      { mode: "balanced", tokenBudget: null, keepPhrases: [] },
+      { mode: "lossless", tokenBudget: null, keepPhrases: [] },
     );
     expect(
       screen.getByText("33.3% estimated token savings · estimated confidence"),
@@ -169,7 +169,17 @@ describe("CompressionStudioPanel", () => {
   it("copies the compressed output and reports clipboard failures", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    compress.mockResolvedValue(resultPayload());
+    compress.mockResolvedValue(resultPayload({
+      compressedText: "Text whose compressed form is copied.",
+      compressedBytes: 210,
+      passesApplied: [],
+      omittedSentences: 0,
+      legend: null,
+      verification: {
+        anchorsPreserved: true, numbersPreserved: true, identifiersPreserved: true,
+        jsonValid: null, checks: ["preservation:byte_identical", "budget:not_requested"],
+      },
+    }));
     render(<CompressionStudioPanel />);
 
     typeSource("Text whose compressed form is copied.");
@@ -178,7 +188,7 @@ describe("CompressionStudioPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Copy output" }));
     expect(await screen.findByText("Copied compressed text to clipboard.")).toBeInTheDocument();
-    expect(writeText).toHaveBeenCalledWith("Kept anchors; dropped filler.");
+    expect(writeText).toHaveBeenCalledWith("Text whose compressed form is copied.");
 
     Reflect.deleteProperty(navigator, "clipboard");
     fireEvent.click(screen.getByRole("button", { name: "Copy output" }));
@@ -194,18 +204,39 @@ describe("CompressionStudioPanel", () => {
     expect(await screen.findByText("Copy failed.")).toBeInTheDocument();
   });
 
+  it("blocks copy for old or over-budget results and clears stale output", async () => {
+    compress.mockResolvedValueOnce(resultPayload());
+    render(<CompressionStudioPanel />);
+    typeSource("Never publish.");
+    fireEvent.click(screen.getByRole("button", { name: "Compress" }));
+    expect(await screen.findByText("Verified preservation is unavailable. Copying is disabled.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy output" })).toBeDisabled();
+    compress.mockResolvedValueOnce(resultPayload({
+      passesApplied: [], omittedSentences: 0, legend: null,
+      verification: {
+        anchorsPreserved: true, numbersPreserved: true, identifiersPreserved: true,
+        jsonValid: null, checks: ["preservation:byte_identical", "budget:exceeded"],
+      },
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Compress" }));
+    expect(await screen.findByText(/Estimated budget exceeded/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy output" })).toBeDisabled();
+    typeSource("Different prompt");
+    expect(screen.queryByText(/Estimated budget exceeded/)).not.toBeInTheDocument();
+  });
+
   it("switches modes and forwards budget and keep phrases", async () => {
     compress.mockResolvedValue(resultPayload({ mode: "aggressive" }));
     render(<CompressionStudioPanel />);
 
-    expect(screen.getByText(/Trims filler and low-signal sentences/)).toBeInTheDocument();
+    expect(screen.getByText(/Preserves prompt bytes/)).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Lossless" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Balanced" })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Compression mode"), {
       target: { value: "aggressive" },
     });
-    expect(screen.getByText(/Keeps anchors, constraints, and high-signal clauses/)).toBeInTheDocument();
+    expect(screen.getByText(/identifier aliases and lossy transformations are disabled/)).toBeInTheDocument();
 
     typeSource("Unstructured notes.");
     fireEvent.change(screen.getByLabelText("Token budget"), { target: { value: "150" } });

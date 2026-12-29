@@ -1,4 +1,6 @@
-//! Mechanical passes for the Switchboard prompt-compression pipeline:
+//! Legacy, lossy mechanical helpers for explicitly disposable text.
+//! These are NOT used by compress_prompt and cannot certify task meaning.
+//!
 //! whitespace normalization, repeated-line folding, alias-table identifier
 //! shortening, sentence splitting and anchor-aware sentence selection.
 
@@ -6,10 +8,25 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::anchors::{is_identifier_token, sentence_has_anchor};
 
+/// Conservative guard for legacy helpers: never rewrite syntax, literals,
+/// aliases, URLs or indentation. Not a complete language classifier.
+fn has_protected_syntax(text: &str) -> bool {
+    text.contains([
+        '"', '\'', '`', '“', '”', '‘', '’', '{', '}', '[', ']', '<', '>', '§', '\u{E000}',
+        '\u{E001}',
+    ]) || text.contains("://")
+        || text
+            .lines()
+            .any(|line| line.starts_with([' ', '\t', '#', '~', '|', '-']) || line.contains(": "))
+}
+
 /// Trims trailing spaces, normalizes CRLF, and collapses 3+ blank lines to one.
 /// With `collapse_inline_spaces`, runs of spaces/tabs inside a line (not
 /// leading indentation) collapse to a single space.
 pub fn normalize_whitespace(text: &str, collapse_inline_spaces: bool) -> String {
+    if has_protected_syntax(text) || contains_constraint(text) {
+        return text.to_string();
+    }
     let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
     let mut out_lines: Vec<String> = Vec::new();
     let mut blank_run = 0usize;
@@ -48,7 +65,7 @@ pub fn normalize_whitespace(text: &str, collapse_inline_spaces: bool) -> String 
         }
         out_lines.push(collapsed);
     }
-    while out_lines.last().map(|l| l.is_empty()).unwrap_or(false) && out_lines.len() > 0 {
+    while out_lines.last().is_some_and(|line| line.is_empty()) {
         out_lines.pop();
     }
     out_lines.join("\n")
@@ -64,7 +81,9 @@ pub fn fold_repeated_lines(text: &str) -> (String, u64) {
     while index < lines.len() {
         let current = lines[index];
         let trimmed = current.trim();
-        let foldable = !trimmed.is_empty()
+        let foldable = !has_protected_syntax(current)
+            && !contains_constraint(current)
+            && !trimmed.is_empty()
             && trimmed.len() <= 160
             && !trimmed.starts_with('#')
             && !trimmed.starts_with('`');
@@ -74,11 +93,11 @@ pub fn fold_repeated_lines(text: &str) -> (String, u64) {
             continue;
         }
         let mut run = 1usize;
-        while index + run < lines.len() && lines[index + run].trim() == trimmed {
+        while index + run < lines.len() && lines[index + run] == current {
             run += 1;
         }
         if run >= 3 {
-            out.push(format!("{} [x{run}]", current.trim_end()));
+            out.push(format!("{} [x{run}]", current));
             removed += (run - 1) as u64;
         } else {
             for _ in 0..run {
@@ -97,6 +116,9 @@ pub fn alias_repeated_identifiers(
     min_len: usize,
     min_count: usize,
 ) -> (String, Vec<(String, String)>) {
+    if has_protected_syntax(text) || contains_constraint(text) {
+        return (text.to_string(), Vec::new());
+    }
     let bytes = text.as_bytes();
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut index = 0usize;
@@ -170,14 +192,27 @@ pub fn legend_line(legend: &[(String, String)]) -> Option<String> {
 }
 
 pub fn expand_aliases(text: &str, legend: &[(String, String)]) -> String {
-    let mut expanded = text.to_string();
-    // Longest aliases first so §1 does not rewrite §10.
-    let mut ordered: Vec<&(String, String)> = legend.iter().collect();
-    ordered.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
-    for (alias, identifier) in ordered {
-        expanded = expanded.replace(alias.as_str(), identifier.as_str());
+    let aliases: BTreeMap<&str, &str> = legend
+        .iter()
+        .map(|(alias, value)| (alias.as_str(), value.as_str()))
+        .collect();
+    let mut result = String::with_capacity(text.len());
+    let mut index = 0;
+    while index < text.len() {
+        let ch = text[index..].chars().next().expect("valid UTF-8 boundary");
+        let start = index;
+        index += ch.len_utf8();
+        if ch == '§' {
+            while index < text.len() && text.as_bytes()[index].is_ascii_digit() {
+                index += 1;
+            }
+            let token = &text[start..index];
+            result.push_str(aliases.get(token).copied().unwrap_or(token));
+        } else {
+            result.push(ch);
+        }
     }
-    expanded
+    result
 }
 
 /// A sentence unit with its leading separator and scoring metadata.
@@ -251,6 +286,7 @@ const CONSTRAINT_WORDS: &[&str] = &[
     "always",
     "required",
     "require",
+    "requires",
     "only",
     "error",
     "warning",
@@ -258,13 +294,56 @@ const CONSTRAINT_WORDS: &[&str] = &[
     "ensure",
     "constraint",
     "mandatory",
-    "do not",
+    "not",
+    "no",
     "don't",
-    "shall",
     "cannot",
+    "shall",
     "fail",
     "security",
+    "except",
+    "unless",
+    "otherwise",
+    "subject to",
+    "provided that",
+    "notwithstanding",
+    "if",
+    "until",
+    "without",
+    "prohibited",
+    "prohibit",
+    "forbidden",
+    "may",
+    "consent",
+    "approval",
+    "approve",
+    "authorize",
+    "authorise",
+    "permission",
+    "permitted",
+    "inclusive",
+    "exclusive",
+    "waived",
+    "stop",
+    "private",
+    "confidential",
+    "before",
+    "after",
 ];
+
+/// Word-bound matching instead of an unrestricted substring score. Contraction
+/// apostrophes and Unicode whitespace are handled conservatively.
+fn contains_constraint(text: &str) -> bool {
+    let lowered = text.to_lowercase().replace('’', "'");
+    let words: Vec<&str> = lowered
+        .split(|ch: char| !ch.is_alphanumeric() && ch != '\'')
+        .filter(|word| !word.is_empty())
+        .collect();
+    CONSTRAINT_WORDS.iter().any(|phrase| {
+        let pattern: Vec<&str> = phrase.split_whitespace().collect();
+        words.windows(pattern.len()).any(|window| window == pattern)
+    })
+}
 
 pub fn terms_of(text: &str) -> BTreeSet<String> {
     let mut terms = BTreeSet::new();
@@ -293,6 +372,14 @@ pub fn build_sentences(
     keep_phrases_lower: &[String],
     token_estimator: fn(&str) -> u64,
 ) -> Vec<Sentence> {
+    // Retain the entire surrounding context when a constraint is present:
+    // dropping an antecedent or an exception can reverse its effect.
+    let constrained_context = contains_constraint(text);
+    let full_lower = text.to_ascii_lowercase();
+    let keep_context = keep_phrases_lower
+        .iter()
+        .any(|phrase| !phrase.is_empty() && full_lower.contains(phrase));
+    let literal_context = has_protected_syntax(text);
     let raw = split_sentences(text);
     let total = raw.len();
     let mut doc_freq: BTreeMap<String, usize> = BTreeMap::new();
@@ -311,7 +398,12 @@ pub fn build_sentences(
             .iter()
             .any(|phrase| !phrase.is_empty() && lower.contains(phrase));
         let heading = sentence.trim_start().starts_with('#');
-        let mandatory = keep_phrase || heading || sentence_has_anchor(&sentence);
+        let mandatory = constrained_context
+            || keep_context
+            || literal_context
+            || keep_phrase
+            || heading
+            || sentence_has_anchor(&sentence);
         let mut score = 0.0_f64;
         for term in &terms {
             let df = *doc_freq.get(term).unwrap_or(&1) as f64;
@@ -323,7 +415,7 @@ pub fn build_sentences(
         if index + 1 == total {
             score += 0.25;
         }
-        if CONSTRAINT_WORDS.iter().any(|word| lower.contains(word)) {
+        if contains_constraint(&sentence) {
             score += 0.7;
         }
         let tokens = token_estimator(&sentence);
@@ -449,7 +541,7 @@ mod tests {
         assert_eq!(collapsed, "a b\n\nc");
         assert_eq!(
             normalize_whitespace("   indented   code", true),
-            "   indented code"
+            "   indented   code"
         );
     }
 
@@ -481,8 +573,8 @@ mod tests {
             ("§1".to_string(), "shortOne".to_string()),
             ("§10".to_string(), "longIdentifier".to_string()),
         ];
-        let expanded = expand_aliases("§10 and §1", &legend);
-        assert_eq!(expanded, "longIdentifier and shortOne");
+        let expanded = expand_aliases("§10 and §1 and §100", &legend);
+        assert_eq!(expanded, "longIdentifier and shortOne and §100");
     }
 
     #[test]
@@ -523,6 +615,6 @@ mod tests {
         let keep = vec!["release checklist".to_string()];
         let sentences = build_sentences(text, &keep, |s| (s.len() as u64 / 4).max(1));
         let mandatory = sentences.iter().filter(|s| s.mandatory).count();
-        assert_eq!(mandatory, 1);
+        assert_eq!(mandatory, 3);
     }
 }
