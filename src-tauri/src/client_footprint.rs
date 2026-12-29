@@ -18,16 +18,18 @@ pub(crate) const APP_BUNDLE_ID: &str = "com.tarunagarwal.mac-ai-switchboard";
 
 pub(crate) fn managed_runtime_storage_paths() -> Vec<PathBuf> {
     let app_dir = app_data_dir();
-    let legacy_dir = app_dir
+    let parent = app_dir
         .parent()
-        .map(|parent| parent.join(LEGACY_STORAGE_DIR_NAME))
-        .unwrap_or_else(|| {
-            home_dir()
-                .join("Library")
-                .join("Application Support")
-                .join(LEGACY_STORAGE_DIR_NAME)
-        });
-    vec![app_dir, legacy_dir, home_dir().join(".headroom")]
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir().join("Library").join("Application Support"));
+    let previous_dir = parent.join(crate::storage::PREVIOUS_STORAGE_DIR_NAME);
+    let legacy_dir = parent.join(LEGACY_STORAGE_DIR_NAME);
+    vec![
+        app_dir,
+        previous_dir,
+        legacy_dir,
+        home_dir().join(".headroom"),
+    ]
 }
 
 #[cfg(any(target_os = "macos", test))]
@@ -42,7 +44,11 @@ pub(crate) fn macos_app_state_paths() -> Vec<PathBuf> {
         lib.join("Saved Application State")
             .join(format!("{APP_BUNDLE_ID}.savedState")),
     ];
-    for log_dir in ["Headroom", "Mac AI Switchboard"] {
+    for log_dir in [
+        crate::storage::APP_STORAGE_DIR_NAME,
+        crate::storage::PREVIOUS_STORAGE_DIR_NAME,
+        crate::storage::LEGACY_STORAGE_DIR_NAME,
+    ] {
         paths.push(lib.join("Logs").join(log_dir));
     }
     let prefs_dir = lib.join("Preferences");
@@ -477,7 +483,11 @@ fn extend_macos_uninstall_targets(targets: &mut Vec<UninstallTarget>) {
             Vec::new(),
         );
     }
-    for log_dir in ["Headroom", "Mac AI Switchboard"] {
+    for log_dir in [
+        crate::storage::APP_STORAGE_DIR_NAME,
+        crate::storage::PREVIOUS_STORAGE_DIR_NAME,
+        crate::storage::LEGACY_STORAGE_DIR_NAME,
+    ] {
         push_uninstall_target(
             targets,
             "logs",

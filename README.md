@@ -33,6 +33,7 @@ These captures show the current menu bar UI surface and live setup/status panels
 
 Visible docs:
 - [Token compression deep dive](docs/token-compression-deep-dive.md)
+- [SB-Compress engine](docs/compression-engine.md)
 - [Plan status ledger](docs/plan-status-ledger.md)
 - [Product roadmap plan](docs/product-roadmap-plan.md)
 - [Agent Control Center implementation plan](docs/agent-control-center-implementation-plan.md)
@@ -141,13 +142,13 @@ that is a Codex model/provider configuration problem, not the usual Headroom com
 
 Headroom is the managed local optimization runtime used by Switchboard for proxy routing and prompt/context compression. Switchboard installs it into app-owned storage and controls whether supported clients route through it.
 
-The public macOS app name is **AI Switchboard for Mac**. Current compatibility builds may still use the legacy **Mac AI Switchboard** bundle, command, and storage names while the platform rebrand is staged. Primary app storage is:
+The public macOS app name is **AI Switchboard for Mac**. Current compatibility builds may still use the legacy **Mac AI Switchboard** bundle and command names while the platform rebrand is staged. Primary app storage is:
 
 ```text
-~/Library/Application Support/Mac AI Switchboard
+~/Library/Application Support/AI Switchboard
 ```
 
-On first launch after upgrading from older builds, Switchboard copies legacy `~/Library/Application Support/Headroom` storage into the app storage path and records `config/migrations.json`. The legacy directory is preserved for one-release compatibility with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
+On first launch after upgrading from older builds, Switchboard copies storage from the previous `~/Library/Application Support/Mac AI Switchboard` directory (or the older `~/Library/Application Support/Headroom` directory) into the app storage path and records `config/migrations.json`. The legacy directory is preserved for one-release compatibility with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
 
 ### RTK
 
@@ -224,8 +225,8 @@ Switchboard separates measured, estimated, and inferred savings instead of mergi
 
 Switchboard is designed to be reversible and explicit. Depending on mode and installed tools, it may write:
 
-- `~/Library/Application Support/Mac AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
-- `~/Library/Application Support/Headroom` may remain as preserved legacy storage after migration.
+- `~/Library/Application Support/AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
+- `~/Library/Application Support/Mac AI Switchboard` and `~/Library/Application Support/Headroom` may remain as preserved legacy storage after migration.
 - `~/.claude/settings.json` and `~/.claude/hooks/` when Claude Code routing or RTK hooks are enabled.
 - `~/.codex/config.toml` and shell profile managed blocks when Codex routing is enabled.
 - macOS Keychain entries for app/session secrets.
@@ -289,7 +290,7 @@ sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
 ./scripts/install-linux.sh dist/linux/AI-Switchboard_<version>_amd64.AppImage
 ```
 
-Linux uses XDG paths (`~/.local/share/Mac AI Switchboard`), XDG autostart (`~/.config/autostart/ai-switchboard.desktop`), and the desktop Secret Service via `secret-tool` with an owner-only `0600` file fallback. See [docs/linux.md](docs/linux.md) for requirements, the macOS → Linux parity matrix, and troubleshooting.
+Linux uses XDG paths (`~/.local/share/ai-switchboard`), XDG autostart (`~/.config/autostart/ai-switchboard.desktop`), and the desktop Secret Service via `secret-tool` with an owner-only `0600` file fallback. See [docs/linux.md](docs/linux.md) for requirements, the macOS → Linux parity matrix, and troubleshooting.
 
 ## Development
 

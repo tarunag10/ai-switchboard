@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
+import { platformDisplayName } from "../lib/platformInfo";
 
 interface SettingsFooterActionsProps {
   supportUrl: string;
@@ -27,7 +28,7 @@ export function SettingsFooterActions({
       setError(
         err instanceof Error
           ? err.message
-          : "Could not quit AI Switchboard for Mac.",
+          : `Could not quit ${platformDisplayName()}.`,
       );
     }
   }
@@ -46,7 +47,7 @@ export function SettingsFooterActions({
         onClick={() => void quitApp()}
         type="button"
       >
-        Quit AI Switchboard for Mac
+        Quit {platformDisplayName()}
       </button>
       {error ? <p className="runtime-status__error">{error}</p> : null}
     </>

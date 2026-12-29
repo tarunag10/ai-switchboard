@@ -8,6 +8,7 @@ import {
 } from "../lib/bootstrapProgress";
 import type { BootstrapProgress, RuntimeStatus } from "../lib/types";
 import { LauncherShell } from "./LauncherShell";
+import { platformDisplayName } from "../lib/platformInfo";
 
 interface LauncherInstallStepProps {
   appSemver: string;
@@ -169,7 +170,7 @@ export function LauncherInstallStep({
               ? "Installing local engine…"
               : bootstrapProgress.failed
                 ? "Try again"
-                : "Install AI Switchboard for Mac"}
+                : `Install ${platformDisplayName()}`}
           </button>
           {!bootstrapping && (
             <div className="install-disclosure">

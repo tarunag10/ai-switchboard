@@ -54,6 +54,17 @@ the headless CLI of the packaged desktop binary.
   the confidence class preserved verbatim (`measured` / `estimated` /
   `inferred` / `unavailable`).
 
+- **SB-Compress prompt engine**: local, deterministic token-aware compression in
+  `crates/switchboard-core/src/prompt_compression` (lossless JSON/whitespace,
+  repeated-line folding, anchor-guarded extractive selection, reversible
+  identifier alias table, heuristic token estimator, verification evidence),
+  surfaced in the Optimization view's **Compression Studio** panel, Tauri
+  commands (`compress_text`, `estimate_switchboard_tokens`,
+  `get_compression_engine_info`) and CLI (`--compress-text`,
+  `--print-compression-engine-info`). See
+  [docs/compression-engine.md](compression-engine.md). Also includes a framed
+  `SBZ1` LZ77 + canonical Huffman byte-stream codec (`compression/`).
+
 ## Not implemented (with reasons)
 
 | Suggestion | Status | Reason |

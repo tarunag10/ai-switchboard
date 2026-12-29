@@ -22,6 +22,7 @@ import {
 } from "./OptimizationValidationPanels";
 import { OptimizationPackRtkPanel } from "./OptimizationPackRtkPanel";
 import { TransportObservationsPanel } from "./TransportObservationsPanel";
+import { CompressionStudioPanel } from "./CompressionStudioPanel";
 
 export interface OptimizationDashboardProps {
   prepareRepoMemoryMcp?: () => Promise<boolean>;
@@ -137,6 +138,7 @@ export function OptimizationDashboard({
       <RoutingValidationPanel />
       <OptimizationPackRtkPanel snapshot={snapshot} />
       <TransportObservationsPanel />
+      <CompressionStudioPanel />
     </section>
   );
 }

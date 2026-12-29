@@ -317,6 +317,7 @@ import {
   localFirstReadinessSourceSignals,
   MAX_UPGRADE_AUTO_RETRIES,
 } from "../lib/trayAddonCopy";
+import { platformDisplayName } from "../lib/platformInfo";
 
 type StartupPhase = "window" | "dashboard" | "bootstrap" | "runtime" | "ready";
 
@@ -1903,7 +1904,7 @@ export default function TrayApp() {
     }
 
     const fallbackFootprint = [
-      "# AI Switchboard for Mac first-run footprint",
+      `# ${platformDisplayName()} first-run footprint`,
       "",
       "Pre-install preview. Some paths are written only after you opt in to the relevant mode or connector.",
       "",

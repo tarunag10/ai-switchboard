@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import type { HeadroomPricingStatus, RuntimeStatus } from "./types";
+import { platformDisplayName } from "./platformInfo";
 
 const NEEDS_AUTH_KEY = "headroom_urgent_needs_auth_date";
 const OPTIMIZATION_BLOCKED_KEY = "headroom_urgent_opt_blocked_date";
@@ -146,7 +147,7 @@ export async function maybeFireUrgentRuntimeNotification(
     ? `The Headroom engine isn't running. ${runtime.startupErrorHint}`
     : runtime.startupError
     ? `The Headroom engine isn't running: ${runtime.startupError}`
-    : "The Headroom engine isn't running. Open AI Switchboard for Mac to restart it.";
+    : `The Headroom engine isn't running. Open ${platformDisplayName()} to restart it.`;
 
   await fireOncePerDay(
     RUNTIME_DOWN_KEY,

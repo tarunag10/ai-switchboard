@@ -333,13 +333,13 @@ fn uninstall_dry_run_lists_current_cleanup_targets() {
         .path()
         .join("Library")
         .join("Application Support")
-        .join("Mac AI Switchboard");
+        .join(crate::storage::APP_STORAGE_DIR_NAME);
     std::fs::create_dir_all(&current_storage).unwrap();
 
     let report = client_footprint::uninstall_dry_run_report();
     let serialized = serde_json::to_string(&report).unwrap();
 
-    assert!(serialized.contains("Mac AI Switchboard"));
+    assert!(serialized.contains(crate::storage::APP_STORAGE_DIR_NAME));
     assert!(serialized.contains(client_footprint::APP_BUNDLE_ID));
     assert!(serialized.contains("keychain://com.tarunagarwal.mac-ai-switchboard.account"));
     assert!(serialized.contains("User repositories and source files are never deleted."));

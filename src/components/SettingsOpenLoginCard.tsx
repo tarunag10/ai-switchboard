@@ -1,3 +1,4 @@
+import { platformDisplayName } from "../lib/platformInfo";
 interface SettingsOpenLoginCardProps {
   autostartEnabled: boolean | null;
   autostartBusy: boolean;
@@ -13,7 +14,7 @@ export function SettingsOpenLoginCard({
     <div className="soft-card panel-card">
       <h3>Open on login</h3>
       <p>
-        Automatically launch AI Switchboard for Mac whenever you log in or
+        Automatically launch {platformDisplayName()} whenever you log in or
         restart.
       </p>
       <div className="connector-item__controls">

@@ -5,6 +5,7 @@ import type {
   SavingsMode,
   SwitchboardMode,
 } from "./types";
+import { platformDisplayName } from "./platformInfo";
 
 export const SETTINGS_TRANSFER_SCHEMA_VERSION = 1;
 
@@ -132,7 +133,7 @@ export function parseSettingsImport(text: string): SettingsImportPreview {
     return {
       valid: false,
       title: "Settings import is not valid JSON",
-      detail: "Paste an AI Switchboard for Mac settings export JSON bundle.",
+      detail: `Paste an ${platformDisplayName()} settings export JSON bundle.`,
       safePreferences: {},
       migrationActions: [],
       manualItems: [],

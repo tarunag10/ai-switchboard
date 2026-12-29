@@ -4,6 +4,7 @@ import type { RtkTodayStats } from "./types";
 import type { RuntimeStatus } from "./types";
 import type { SavingsAttributionEvent } from "./types";
 import type { RepoSavingsEstimate } from "./repoIntelligence";
+import { platformDisplayName } from "./platformInfo";
 
 export type SavingsCalculatorScope =
   "session" | "repo" | "today" | "week" | "month" | "lifetime";
@@ -293,7 +294,7 @@ export function savingsCalculatorScopeDefinition(
 ) {
   switch (scope) {
     case "session":
-      return "Current app session includes live Headroom and backend attribution counters since this AI Switchboard for Mac launch. It is reset on app restart and is not a repo total.";
+      return `Current app session includes live Headroom and backend attribution counters since this ${platformDisplayName()} launch. It is reset on app restart and is not a repo total.`;
     case "repo":
       return "Current repo includes Repo Intelligence context-pack estimates for the indexed repository only. Runtime and RTK traffic are excluded until backend repo-scoped history exists.";
     case "today":

@@ -350,10 +350,10 @@ const requiredDocSignals = {
   ],
   "docs/architecture.md": [
     "src-tauri/src/repo_intelligence.rs",
-    "new runtime storage lives under `~/Library/Application Support/Mac AI Switchboard`",
+    "new runtime storage lives under the per-platform app directory",
     "records `config/migrations.json`",
     "preserves the legacy directory for one-release compatibility",
-    "Application Support/Mac AI Switchboard/config/repo-intelligence-latest.json",
+    "Application Support/AI Switchboard/config/repo-intelligence-latest.json",
     "repo-intelligence-latest.json",
     "--pack implementation --format markdown",
     "Default packs exclude secret-like paths",

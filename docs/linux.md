@@ -71,19 +71,22 @@ signing and exits 0.
 
 | Purpose | Path |
 | --- | --- |
-| Managed runtime + tools + state | `~/.local/share/Mac AI Switchboard` (compatibility name shared with macOS; respects `XDG_DATA_HOME`) |
-| Legacy storage (migration source, preserved) | `~/.local/share/Headroom` |
+| Managed runtime + tools + state | `~/.local/share/ai-switchboard` (per-platform app storage; respects `XDG_DATA_HOME`) |
+| Legacy storage (migration source, preserved) | `~/.local/share/Mac AI Switchboard`, `~/.local/share/Headroom` |
 | Logs | `~/.local/share/headroom/mac-ai-switchboard.log` |
 | Login item | `~/.config/autostart/ai-switchboard.desktop` (written by the autostart plugin, `--autostart` argument) |
-| Secrets | Desktop Secret Service via `secret-tool` (`application=ai-switchboard`, `service`, `account`), fallback `~/.local/share/Mac AI Switchboard/config/secrets-linux/<service>/<account>` with 0700 dirs / 0600 files |
+| Secrets | Desktop Secret Service via `secret-tool` (`application=ai-switchboard`, `service`, `account`), fallback `~/.local/share/ai-switchboard/config/secrets-linux/<service>/<account>` with 0700 dirs / 0600 files |
 | WebKitGTK data + cache | `~/.local/share/com.tarunagarwal.mac-ai-switchboard`, `~/.cache/com.tarunagarwal.mac-ai-switchboard` |
 | Installed binary (deb/rpm) | `/usr/bin/mac-ai-switchboard` |
 | Desktop entry (deb) | `/usr/share/applications/AI Switchboard.desktop` |
 | Installed AppImage (user) | `~/.local/bin/ai-switchboard.AppImage` + `~/.local/share/applications/ai-switchboard.desktop` |
 
-The storage directory keeps the `Mac AI Switchboard` name on Linux so every
-receipt, backup, rollback row, and Doctor path stays identical across
-platforms. A future rename needs its own migration step in `storage.rs`.
+The app storage directory is per-platform (`~/.local/share/ai-switchboard` on
+Linux, `~/Library/Application Support/AI Switchboard` on macOS). On first launch
+after upgrading, storage is copied from the previous `Mac AI Switchboard`
+directory (or the older `Headroom` directory) into the new location, recorded in
+`config/migrations.json`, and the legacy directories are preserved for one
+release as rollback fallbacks.
 
 ## macOS → Linux parity matrix
 

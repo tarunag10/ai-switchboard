@@ -125,12 +125,14 @@ mod optimization_engine;
 mod oss_capabilities;
 mod oss_commands;
 mod oss_harness_replay;
+mod platform_info;
 mod plugin_promotion_gate;
 mod ponytail_bundled;
 mod port_conflict;
 mod pricing;
 mod pricing_commands;
 mod process_runner;
+mod prompt_compression_commands;
 mod provider_billed_counterfactual;
 mod provider_failover;
 mod provider_presets;
@@ -602,6 +604,10 @@ pub fn run() {
             oss_commands::get_usage_alert_settings,
             oss_commands::save_usage_alert_settings,
             oss_commands::export_savings_ledger,
+            platform_info::get_platform_info,
+            prompt_compression_commands::compress_text,
+            prompt_compression_commands::estimate_switchboard_tokens,
+            prompt_compression_commands::get_compression_engine_info,
             oss_harness_replay::replay_redacted_route_events,
             oss_harness_replay::list_oss_harness_replay_references,
             oss_harness_replay::resolve_oss_harness_replay_reference,

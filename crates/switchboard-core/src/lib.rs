@@ -7,12 +7,14 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod compression;
 pub mod oss_registry;
 pub mod plan_head;
 pub mod presets;
 pub mod process_admission;
 pub mod process_grant;
 pub mod process_run_spec;
+pub mod prompt_compression;
 pub mod router;
 pub mod workbench;
 
