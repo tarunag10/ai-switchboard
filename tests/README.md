@@ -16,6 +16,8 @@ Current automated coverage includes:
 - Rust lib.rs decoder tests for `classify_bootstrap_failure` and `read_applied_patterns_for_project` / `delete_applied_pattern`
 - managed runtime path/bootstrap smoke coverage behind the existing opt-in network guard
 
+The [provider-neutral queue policy rehearsal](../benchmarks/queue-rehearsal/README.md) is a standalone standard-library Python design fixture, with explicit wait, cancellation, uncertain-stop and review-state checks. It is not an operational scheduler or release-readiness evidence. Run it with `python3 -m unittest discover -s benchmarks/queue-rehearsal -v`.
+
 Release gating:
 
 - `./scripts/verify-release.sh` runs frontend coverage thresholds and the Rust suite together

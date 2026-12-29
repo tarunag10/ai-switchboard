@@ -131,3 +131,44 @@ describe("gatewayProfiles", () => {
     expect(parseGatewayProfileLocalState("not-json")).toEqual(emptyGatewayProfileLocalState());
   });
 });
+
+describe("gateway governance and persistence boundaries", () => {
+  it("rejects missing stages, duplicated labels, incomplete evidence and unsafe local routing", () => {
+    const p = gatewayProfiles[0];
+    expect(gatewayProfileLifecycleIssues({ ...p, lifecycle: undefined } as unknown as GatewayProfile)).toContain("litellm-local-cache: lifecycle stages must be declared");
+    const duplicate = { ...p, lifecycle: { automationEnabled: true, stages: [
+      { ...p.lifecycle.stages[0], label: "", evidence: "" }, p.lifecycle.stages[0], ...p.lifecycle.stages.slice(2)
+    ] } };
+    expect(gatewayProfileLifecycleIssues(duplicate)).toEqual(expect.arrayContaining([
+      expect.stringContaining("must follow"), expect.stringContaining("duplicate ids"),
+      expect.stringContaining("label and evidence"), expect.stringContaining("every lifecycle stage to be available"),
+    ]));
+    expect(gatewayProfileGovernanceIssues({ ...p, state: "managed", requiredEvidence: [], doctorChecks: [], canModifyProviderRouting: true })).toEqual(expect.arrayContaining([
+      expect.stringContaining("managed profiles must have automationEnabled"),
+      expect.stringContaining("requiredEvidence"), expect.stringContaining("doctorChecks"),
+      expect.stringContaining("local profiles may not modify provider routing"),
+    ]));
+  });
+  it("normalizes malformed local state and bounds old evidence receipts", () => {
+    expect(parseGatewayProfileLocalState(null)).toEqual(emptyGatewayProfileLocalState());
+    expect(parseGatewayProfileLocalState('{"version":2,"profiles":{}}')).toEqual(emptyGatewayProfileLocalState());
+    expect(parseGatewayProfileLocalState('{"version":1,"profiles":null}')).toEqual(emptyGatewayProfileLocalState());
+    expect(parseGatewayProfileLocalState('{"version":1,"profiles":{},"reviewedChecks":null,"receipts":42}')).toEqual(emptyGatewayProfileLocalState());
+    const receipts = Array.from({length: 40}, (_, i) => ({ id: String(i) }));
+    expect(parseGatewayProfileLocalState(JSON.stringify({version: 1, profiles: {}, reviewedChecks: {}, receipts})).receipts).toHaveLength(30);
+  });
+  it("keeps local preview free of routing and secrets", () => {
+    const p = gatewayProfiles[0];
+    expect(gatewayProfileConfigPreview(p)).toContain("No provider routing is changed");
+    expect(gatewayProfileConfigPreview(p)).toContain("No profile secret");
+    expect(gatewayDoctorSummary(p, {
+      ...emptyGatewayProfileLocalState(), reviewedChecks: {[p.id]: ["a"]}
+    })).toContain("1/3");
+  });
+  it("only reports automation when lifecycle evidence is complete", () => {
+    const p = gatewayProfiles[0];
+    const stages = p.lifecycle.stages.map(s => ({ ...s, state: "available" as const }));
+    expect(gatewayProfileLifecycleSummary({ ...p, lifecycle: { stages, automationEnabled: false } })).toContain("no live setup");
+    expect(gatewayProfileLifecycleSummary({ ...p, lifecycle: { stages, automationEnabled: true } })).toContain("Managed lifecycle evidence is complete");
+  });
+});

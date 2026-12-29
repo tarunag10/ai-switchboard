@@ -47,11 +47,11 @@ const providerLabels: Record<ProviderBilledProvider, string> = {
 };
 
 function validTokenCount(value: number) {
-  return Number.isFinite(value) && value > 0 && Math.floor(value) <= Number.MAX_SAFE_INTEGER;
+  return Number.isFinite(value) && Math.floor(value) > 0 && Math.floor(value) <= Number.MAX_SAFE_INTEGER;
 }
 
 function validRequestDelta(value: number) {
-  return Number.isFinite(value) && value > 0 && Math.floor(value) <= Number.MAX_SAFE_INTEGER;
+  return Number.isFinite(value) && Math.floor(value) > 0 && Math.floor(value) <= Number.MAX_SAFE_INTEGER;
 }
 
 export function validateProviderBilledCounterfactual(

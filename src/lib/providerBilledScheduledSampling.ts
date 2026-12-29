@@ -18,10 +18,10 @@ export function loadProviderBilledSamplingSettings(): ProviderBilledSamplingSett
     if (!raw) return { ...DEFAULT_PROVIDER_BILLED_SAMPLING };
     const parsed = JSON.parse(raw) as ProviderBilledSamplingSettings;
     return {
-      enabled: Boolean(parsed.enabled),
+      enabled: parsed.enabled === true,
       intervalDays:
         Number.isFinite(parsed.intervalDays) && parsed.intervalDays > 0
-          ? Math.floor(parsed.intervalDays)
+          ? Math.max(1, Math.floor(parsed.intervalDays))
           : 7,
       lastSampleAt:
         typeof parsed.lastSampleAt === "string" ? parsed.lastSampleAt : null,
@@ -35,8 +35,9 @@ export function saveProviderBilledSamplingSettings(
   settings: ProviderBilledSamplingSettings,
 ): ProviderBilledSamplingSettings {
   const normalized = {
-    enabled: settings.enabled,
-    intervalDays: Math.max(1, Math.floor(settings.intervalDays || 7)),
+    enabled: settings.enabled === true,
+    intervalDays: Number.isFinite(settings.intervalDays) && settings.intervalDays > 0
+      ? Math.max(1, Math.floor(settings.intervalDays)) : 7,
     lastSampleAt: settings.lastSampleAt,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
