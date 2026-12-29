@@ -218,3 +218,8 @@ Fourth slice (repo_intelligence, pricing, lib, client_adapters_tests):
 `tray_setup.rs` (453), `lib_tests/*` 6 modules (126 tests); `client_adapters_tests.rs`
 5,248 → 250 + `client_adapters_tests/part1..13.rs` (119 tests; `client_connector_status`
 proof check now concatenates the parts). Repo-intelligence tests 50 pass, pricing 95 pass.
+
+Fifth slice: `state_tests.rs` 2,588 → 186 + `state_tests/part1..6.rs` (78 tests);
+`tool_manager_tests.rs` 2,237 → 136 + `tool_manager_tests/part1..6.rs` (106 tests);
+`TrayApp.tsx` 3,507 → 3,494 with `deriveLifetimeSavings` extracted to
+`src/lib/trayLifetimeSavings.ts` (+4 unit tests).

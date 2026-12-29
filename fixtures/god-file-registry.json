@@ -842,6 +842,84 @@
       "path": "src-tauri/src/client_adapters_tests/part9.rs",
       "parent": "client-adapters-tests",
       "domain": "client-adapters-tests-part9"
+    },
+    {
+      "id": "tray-lifetime-savings",
+      "path": "src/lib/trayLifetimeSavings.ts",
+      "parent": "tray-app-controller",
+      "domain": "tray-lifetime-savings"
+    },
+    {
+      "id": "state-tests-part1",
+      "path": "src-tauri/src/state_tests/part1.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part1"
+    },
+    {
+      "id": "state-tests-part2",
+      "path": "src-tauri/src/state_tests/part2.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part2"
+    },
+    {
+      "id": "state-tests-part3",
+      "path": "src-tauri/src/state_tests/part3.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part3"
+    },
+    {
+      "id": "state-tests-part4",
+      "path": "src-tauri/src/state_tests/part4.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part4"
+    },
+    {
+      "id": "state-tests-part5",
+      "path": "src-tauri/src/state_tests/part5.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part5"
+    },
+    {
+      "id": "state-tests-part6",
+      "path": "src-tauri/src/state_tests/part6.rs",
+      "parent": "state-tests",
+      "domain": "state-tests-part6"
+    },
+    {
+      "id": "tool-manager-tests-part1",
+      "path": "src-tauri/src/tool_manager_tests/part1.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part1"
+    },
+    {
+      "id": "tool-manager-tests-part2",
+      "path": "src-tauri/src/tool_manager_tests/part2.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part2"
+    },
+    {
+      "id": "tool-manager-tests-part3",
+      "path": "src-tauri/src/tool_manager_tests/part3.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part3"
+    },
+    {
+      "id": "tool-manager-tests-part4",
+      "path": "src-tauri/src/tool_manager_tests/part4.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part4"
+    },
+    {
+      "id": "tool-manager-tests-part5",
+      "path": "src-tauri/src/tool_manager_tests/part5.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part5"
+    },
+    {
+      "id": "tool-manager-tests-part6",
+      "path": "src-tauri/src/tool_manager_tests/part6.rs",
+      "parent": "tool-manager-tests",
+      "domain": "tool-manager-tests-part6"
     }
   ],
   "watchlist": [
@@ -866,6 +944,7 @@
     "2026-12-28 P3.3 first slice: TrayApp runtime-health/callout derivation extracted to src/lib/trayRuntimeHealth.ts with unit tests; TrayApp.tsx 3,661 -> 3,507 lines.",
     "2026-12-28 state.rs split: 5,179 lines -> 527-line module + six impl AppState modules (state/app_state_{core,upgrade,runtime,cache,savings,pricing}.rs, <=556 lines) and state_tests.rs (86 test fns).",
     "2026-12-28 tool_manager.rs split: 5,091 -> 621 lines + six impl ToolManager modules (tool_manager/impl_{core,bootstrap,upgrade,recovery,inplace,mcp}.rs, <=430 lines) and tool_manager_tests.rs (105 tests).",
-    "2026-12-28 god-file pass 2: repo_intelligence.rs 6,172 -> 314 lines + 10 submodules (<=426) with repo_intelligence_tests/* (6 modules); pricing.rs 4,658 -> 207 + pricing/{identity,plans,remote_account,pricing_gate,profile_parse,http}.rs (<=430) with pricing_tests/*; lib.rs 4,140 -> 760 + runtime_helpers.rs, tray_setup.rs, lib_tests/* (6 modules); client_adapters_tests.rs 5,248 -> 250 + client_adapters_tests/part1..13.rs."
+    "2026-12-28 god-file pass 2: repo_intelligence.rs 6,172 -> 314 lines + 10 submodules (<=426) with repo_intelligence_tests/* (6 modules); pricing.rs 4,658 -> 207 + pricing/{identity,plans,remote_account,pricing_gate,profile_parse,http}.rs (<=430) with pricing_tests/*; lib.rs 4,140 -> 760 + runtime_helpers.rs, tray_setup.rs, lib_tests/* (6 modules); client_adapters_tests.rs 5,248 -> 250 + client_adapters_tests/part1..13.rs.",
+    "2026-12-28 god-file pass 3: state_tests.rs (2,588) and tool_manager_tests.rs (2,237) split into 6 part modules each; TrayApp lifetime savings derivation -> src/lib/trayLifetimeSavings.ts (+tests), TrayApp.tsx now 3,494 lines."
   ]
 }

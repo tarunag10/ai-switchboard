@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:47:44.521Z",
+  "generatedAt": "2026-12-29T00:05:47.289Z",
   "defaultBudget": {
     "maxLines": 450,
     "maxBytes": 40960
@@ -47,11 +47,11 @@
       "domain": "desktop-shell",
       "splitSlice": "P3.3-watchlist",
       "baselineLines": 3541,
-      "measuredLines": 3507,
-      "growthLines": -34,
+      "measuredLines": 3494,
+      "growthLines": -47,
       "lineCeiling": 3691,
       "withinGrowth": true,
-      "measuredBytes": 117790
+      "measuredBytes": 117085
     }
   ]
 }

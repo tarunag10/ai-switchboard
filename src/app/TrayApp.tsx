@@ -168,6 +168,7 @@ import {
 import {
   deriveTrayRuntimeHealth,
 } from "../lib/trayRuntimeHealth";
+import { deriveLifetimeSavings } from "../lib/trayLifetimeSavings";
 import {
   trackAnalyticsEvent,
   trackInstallMilestoneOnce,
@@ -2830,33 +2831,19 @@ export default function TrayApp() {
     }, 400);
   }
 
-  const headroomTool = dashboard.tools.find((tool) => tool.id === "headroom");
-  const headroomVersion = headroomTool ? "0.0.0" : "Unknown";
-  const lifetimeTotalTokensSent = savingsDashboard.dailySavings.reduce(
-    (sum, point) => sum + point.totalTokensSent,
-    0,
+  const {
+    headroomVersion,
+    lifetimeTotalTokensSent,
+    lifetimeTotalTokensBeforeOptimization,
+    headroomLifetimeSavingsPct,
+    rtkAvgSavingsPct,
+    lifetimeDataDays,
+    lifetimeDataDaysLabel,
+  } = deriveLifetimeSavings(
+    savingsDashboard,
+    runtimeStatus,
+    Boolean(dashboard.tools.find((tool) => tool.id === "headroom")),
   );
-  const lifetimeTotalTokensBeforeOptimization =
-    lifetimeTotalTokensSent + savingsDashboard.lifetimeEstimatedTokensSaved;
-  const headroomLifetimeSavingsPct =
-    lifetimeTotalTokensBeforeOptimization > 0
-      ? (savingsDashboard.lifetimeEstimatedTokensSaved /
-          lifetimeTotalTokensBeforeOptimization) *
-        100
-      : null;
-  const rtkAvgSavingsPct =
-    runtimeStatus?.rtk.installed && (runtimeStatus.rtk.totalCommands ?? 0) > 0
-      ? (runtimeStatus.rtk.avgSavingsPct ?? 0)
-      : null;
-  const lifetimeDataDays = new Set(
-    savingsDashboard.dailySavings
-      .map((point) => point.date)
-      .filter((date) => Boolean(date)),
-  ).size;
-  const lifetimeDataDaysLabel =
-    lifetimeDataDays > 0
-      ? `Based on ${lifetimeDataDays} day${lifetimeDataDays === 1 ? "" : "s"} of data`
-      : "No historical savings data yet";
 
   useEffect(() => {
     window.dispatchEvent(
