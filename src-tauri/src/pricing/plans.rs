@@ -338,6 +338,8 @@ pub(crate) fn create_checkout_session_with_base_url(
     response
         .json::<CheckoutSessionResponse>()
         .map_err(|err| format!("Could not parse checkout response: {err}"))
+        // Only reached after local-only blocks remote billing calls (see
+        // reject_remote_services_in_local_only).
         .and_then(|body| validate_payment_redirect_url(&body.url, &["buy.polar.sh"]))
 }
 

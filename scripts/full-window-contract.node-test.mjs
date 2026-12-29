@@ -4,7 +4,13 @@ import test from "node:test";
 
 const config = JSON.parse(await readFile("src-tauri/tauri.conf.json", "utf8"));
 const infoPlist = await readFile("src-tauri/Info.plist", "utf8");
-const rustShell = await readFile("src-tauri/src/lib.rs", "utf8");
+const rustShell = (
+  await Promise.all(
+    ["lib.rs", "runtime_helpers.rs", "tray_setup.rs"].map((file) =>
+      readFile(`src-tauri/src/${file}`, "utf8"),
+    ),
+  )
+).join("\n");
 
 test("the primary window is a normal resizable Mac application window", () => {
   const main = config.app.windows.find((window) => window.label === "main");

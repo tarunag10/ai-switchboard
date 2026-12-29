@@ -82,15 +82,33 @@ const localContracts = [
   },
 ];
 
+function expandSourceFile(file) {
+  if (file !== "src-tauri/src/lib.rs") return [file];
+  const expanded = [
+    file,
+    "src-tauri/src/runtime_helpers.rs",
+    "src-tauri/src/tray_setup.rs",
+    "src-tauri/src/lib_tests.rs",
+  ];
+  const testsDir = "src-tauri/src/lib_tests";
+  if (fs.existsSync(testsDir)) {
+    for (const entry of fs.readdirSync(testsDir).sort()) {
+      if (entry.endsWith(".rs")) expanded.push(`${testsDir}/${entry}`);
+    }
+  }
+  return expanded;
+}
+
 function inspectLocalContract(contract) {
-  const bodies = contract.files.map((file) => ({ file, body: read(file) }));
+  const files = contract.files.flatMap(expandSourceFile);
+  const bodies = files.map((file) => ({ file, body: read(file) }));
   const missingFiles = bodies.filter(({ body }) => body === null).map(({ file }) => file);
   const combined = bodies.map(({ body }) => body || "").join("\n");
   const missingMarkers = contract.markers.filter((marker) => !combined.includes(marker));
   return {
     id: contract.id,
     contractPresent: missingFiles.length === 0 && missingMarkers.length === 0,
-    files: contract.files,
+    files,
     missingFiles,
     missingMarkers,
     evidenceClass: "implementation-contract-only",
