@@ -2,7 +2,7 @@
 # Build Linux desktop bundles (deb + AppImage) for AI Switchboard.
 #
 # Usage:
-#   ./scripts/build-linux.sh                 # deb + AppImage into dist/linux/
+#   ./scripts/build-linux.sh                 # deb + AppImage + rpm into dist/linux/
 #   AI_SWITCHBOARD_LINUX_BUNDLES=deb ./scripts/build-linux.sh
 #   AI_SWITCHBOARD_LINUX_BUNDLES=appimage ./scripts/build-linux.sh
 #
@@ -22,7 +22,7 @@ if [[ "$(uname -s)" != "Linux" ]]; then
   exit 1
 fi
 
-BUNDLES="${AI_SWITCHBOARD_LINUX_BUNDLES:-deb,appimage}"
+BUNDLES="${AI_SWITCHBOARD_LINUX_BUNDLES:-deb,appimage,rpm}"
 OUT_DIR="${AI_SWITCHBOARD_LINUX_OUT_DIR:-${REPO_ROOT}/dist/linux}"
 
 for tool in node npm cargo rustc pkg-config; do
@@ -51,13 +51,14 @@ npx tauri build --bundles "${BUNDLES}" --ci
 VERSION="$(node -p "require('./package.json').version")"
 mkdir -p "${OUT_DIR}"
 # Drop stale artifacts from earlier runs so dist/linux only holds this build.
-rm -f "${OUT_DIR}"/*.deb "${OUT_DIR}"/*.AppImage "${OUT_DIR}"/*.appimage "${OUT_DIR}"/SHA256SUMS
+rm -f "${OUT_DIR}"/*.deb "${OUT_DIR}"/*.AppImage "${OUT_DIR}"/*.appimage "${OUT_DIR}"/*.rpm "${OUT_DIR}"/*.asc "${OUT_DIR}"/SHA256SUMS
 
 shopt -s nullglob
 ARTIFACTS=(
   "${REPO_ROOT}"/src-tauri/target/release/bundle/deb/*.deb
   "${REPO_ROOT}"/src-tauri/target/release/bundle/appimage/*.AppImage
   "${REPO_ROOT}"/src-tauri/target/release/bundle/appimage/*.appimage
+  "${REPO_ROOT}"/src-tauri/target/release/bundle/rpm/*.rpm
 )
 shopt -u nullglob
 

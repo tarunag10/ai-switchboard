@@ -23,7 +23,19 @@ if (rootFailures.length > 0) {
   process.exit(1);
 }
 const approvedTestFile = "src-tauri/src/client_adapters_tests.rs";
-const approvedTestSource = fs.readFileSync(path.join(root, approvedTestFile), "utf8");
+const approvedTestPartsDir = "src-tauri/src/client_adapters_tests";
+const approvedTestSource = (() => {
+  let source = fs.readFileSync(path.join(root, approvedTestFile), "utf8");
+  const partsDir = path.join(root, approvedTestPartsDir);
+  if (fs.existsSync(partsDir)) {
+    for (const entry of fs.readdirSync(partsDir).sort()) {
+      if (entry.endsWith(".rs")) {
+        source += `\n${fs.readFileSync(path.join(partsDir, entry), "utf8")}`;
+      }
+    }
+  }
+  return source;
+})();
 const requiredStages = fixtures.requiredStages;
 const fixtureById = new Map(fixtures.connectors.map((connector) => [connector.id, connector]));
 const failures = lifecycleIntentMarkerFailures(approvedTestSource);

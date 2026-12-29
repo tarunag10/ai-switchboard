@@ -1,0 +1,9 @@
+# Default the Rust test harness to a single thread.
+#
+# Several telemetry/process tests share process-global state (HOME, the SQLite
+# telemetry DB, env vars) and are written to run under CI's serial ordering
+# (`cargo test -- --test-threads=1`). Setting RUST_TEST_THREADS here makes a
+# bare `cargo test` follow the same serial default on developer machines; pass
+# `-- --test-threads=N` on the command line to override it.
+[env]
+RUST_TEST_THREADS = "1"

@@ -14,6 +14,13 @@ const backendLifecyclePaths = [
   "src-tauri/src/client_setup_disable.rs",
   "src-tauri/src/client_managed_config.rs",
   "src-tauri/src/client_adapters_tests.rs",
+  ...(fs.existsSync("src-tauri/src/client_adapters_tests")
+    ? fs
+        .readdirSync("src-tauri/src/client_adapters_tests")
+        .filter((entry) => entry.endsWith(".rs"))
+        .sort()
+        .map((entry) => `src-tauri/src/client_adapters_tests/${entry}`)
+    : []),
   "src-tauri/src/aider_provider_configs.rs",
   "src-tauri/src/continue_provider_configs.rs",
   "src-tauri/src/goose_provider_configs.rs",
@@ -677,7 +684,23 @@ const backendDetectionSource = readFile(backendDetectionPath);
 const backendLifecycleSource = backendLifecyclePaths.map(readFile).join("\n");
 const backendContractSource = `${backendSource}\n${backendRegistrySource}\n${backendConnectorListSource}\n${backendDetectionSource}`;
 const cliSource = readFile(cliPath);
-const repoApiSource = readFile(repoApiPath);
+const repoApiSource = [
+  readFile(repoApiPath),
+  ...(fs.existsSync("src-tauri/src/repo_intelligence")
+    ? fs
+        .readdirSync("src-tauri/src/repo_intelligence")
+        .filter((entry) => entry.endsWith(".rs"))
+        .sort()
+        .map((entry) => readFile(`src-tauri/src/repo_intelligence/${entry}`))
+    : []),
+  ...(fs.existsSync("src-tauri/src/repo_intelligence_tests")
+    ? ["src-tauri/src/repo_intelligence_tests.rs", ...fs
+        .readdirSync("src-tauri/src/repo_intelligence_tests")
+        .filter((entry) => entry.endsWith(".rs"))
+        .sort()
+        .map((entry) => `src-tauri/src/repo_intelligence_tests/${entry}`)].map(readFile)
+    : []),
+].join("\n");
 const repoIntelligenceUiSource = readFile(repoIntelligenceUiPath);
 const doctorCopySource = readFile(doctorCopyPath);
 const compatibilityMatrixSource = readFile(compatibilityMatrixPath);

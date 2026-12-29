@@ -249,7 +249,11 @@ fn remove_macos_caches() -> Vec<String> {
 fn remove_macos_logs() -> Vec<String> {
     let mut removed = Vec::new();
     let logs_base = home_dir().join("Library").join("Logs");
-    for log_dir in ["Headroom", "Mac AI Switchboard"] {
+    for log_dir in [
+        crate::storage::APP_STORAGE_DIR_NAME,
+        crate::storage::PREVIOUS_STORAGE_DIR_NAME,
+        crate::storage::LEGACY_STORAGE_DIR_NAME,
+    ] {
         let logs_dir = logs_base.join(log_dir);
         if logs_dir.exists() {
             match std::fs::remove_dir_all(&logs_dir) {

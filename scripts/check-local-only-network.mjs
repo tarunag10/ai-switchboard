@@ -38,10 +38,12 @@ const requiredGuardSignals = {
   ],
   "src-tauri/src/pricing.rs": [
     "const LOCAL_ONLY_REMOTE_SERVICES_ERROR",
-    "reject_remote_services_in_local_only()?",
     "Remote account and billing services are disabled in local-only mode.",
   ],
-  "src-tauri/src/lib.rs": [
+  "src-tauri/src/pricing/remote_account.rs": [
+    "reject_remote_services_in_local_only()?",
+  ],
+  "src-tauri/src/app_services_commands.rs": [
     "reject_contact_request_in_local_only()?",
     "Support/contact requests are disabled in local-only mode.",
   ],
@@ -124,7 +126,11 @@ const documentedToolDownloadSignals = [
 const forbiddenExecutableRemoteFragments = [
   {
     fragment: "buy.polar.sh",
-    allowedPaths: ["src-tauri/src/pricing.rs"],
+    allowedPaths: [
+      "src-tauri/src/pricing.rs",
+      "src-tauri/src/pricing/plans.rs",
+      "src-tauri/src/pricing_tests/part5.rs",
+    ],
     requiredContext: "local-only blocks",
   },
   {

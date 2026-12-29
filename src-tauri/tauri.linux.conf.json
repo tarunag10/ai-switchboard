@@ -5,7 +5,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "appimage"],
+    "targets": [
+      "deb",
+      "appimage",
+      "rpm"
+    ],
     "createUpdaterArtifacts": false,
     "category": "DeveloperTool",
     "publisher": "Tarun Agarwal",

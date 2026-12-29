@@ -1,6 +1,7 @@
 import { type RefObject } from "react";
 import { percent1 } from "../lib/dashboardHelpers";
 import type { AppUpdateConfiguration, RuntimeStatus } from "../lib/types";
+import { platformDisplayName } from "../lib/platformInfo";
 
 interface SettingsRuntimeStatusCardProps {
   appSemver: string;
@@ -95,7 +96,7 @@ export function SettingsRuntimeStatusCard({
       <div className="runtime-status">
         <div className="runtime-status__topline">
           <span className="runtime-status__section-title">
-            AI Switchboard for Mac app ({appSemver})
+            {platformDisplayName()} app ({appSemver})
             {appUpdateConfig?.betaChannelEnabled ? (
               <span className="runtime-status__channel-pill">beta channel</span>
             ) : null}

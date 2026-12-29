@@ -17,6 +17,11 @@ Sources were fetched live on 2026-12-28; URLs are listed per entry.
 | [llmtrim](https://github.com/fkiene/llmtrim) / [aisix](https://github.com/api7/aisix) | Small local compression proxies / AI gateways | Headroom covers compression | No action; monitor for protocol features (SSE re-ordering, gzip) Switchboard's intercept lacks |
 | [Claude-Code-Usage-Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor) | Real-time TUI usage monitor with plan-limit warnings | Telegram/desktop notifications exist | Plan-limit threshold notifications (e.g. warn at 80% of 5-hour block) |
 
+> Status (2026-12-28 follow-up): items 2, 3, 4, 5, 6, 11, 13 and 10 are now **implemented**
+> (see [../oss-features.md](../oss-features.md) for surfaces, CLI flags and behaviour notes).
+> Item 7 (RTK recall) is blocked upstream — pinned RTK 0.42.4 has no `recall` command.
+> Items 8, 9, 12, 14 remain deferred (reasons in `docs/oss-features.md`).
+
 ## 2. Prioritized feature / function suggestions
 
 Ranked by value vs effort for a local-first desktop switchboard. Each item lists the repo area it

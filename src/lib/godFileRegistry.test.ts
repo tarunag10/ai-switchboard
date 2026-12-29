@@ -33,6 +33,8 @@ describe("godFileRegistry", () => {
     expect(watchlistRegistryPaths()).not.toContain(
       "src/components/OptimizationDashboard.tsx",
     );
+    expect(watchlistRegistryPaths()).toEqual(["src/app/TrayApp.tsx"]);
+    // 3 registered god files + 1 watchlist file (TrayApp.tsx).
     expect(trackedOversizeRegistryPaths()).toHaveLength(4);
   });
 

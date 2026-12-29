@@ -7,6 +7,7 @@ import {
   termsOfUseParagraphs,
   termsOfUseTitle,
 } from "../lib/legalText";
+import { platformDisplayName } from "../lib/platformInfo";
 
 export interface TermsGateProps {
   /// terms version user is accepting (DashboardState.requiredTermsVersion).
@@ -55,7 +56,7 @@ export function TermsGate({ requiredVersion, onAccepted }: TermsGateProps) {
         </h1>
         <p className="terms-gate__copy">
           Please review and accept the bundled legal notices to continue using
-          AI Switchboard for Mac.
+          {platformDisplayName()}.
         </p>
         <div className="terms-gate__terms" aria-label="Legal notices">
           <section aria-labelledby="terms-gate-terms-title">

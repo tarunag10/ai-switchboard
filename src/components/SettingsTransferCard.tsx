@@ -1,5 +1,6 @@
 import type { SettingsImportPreview } from "../lib/settingsTransfer";
 import type { SavingsMode, SwitchboardMode } from "../lib/types";
+import { platformDisplayName } from "../lib/platformInfo";
 
 export interface SettingsTransferCardProps {
   switchboardMode: SwitchboardMode;
@@ -36,7 +37,7 @@ export function SettingsTransferCard({
         <div>
           <h3>Settings import/export</h3>
           <p>
-            Move safe AI Switchboard for Mac preferences without carrying secrets, local paths,
+            Move safe {platformDisplayName()} preferences without carrying secrets, local paths,
             message logs, billing state, or token history.
           </p>
         </div>

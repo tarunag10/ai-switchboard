@@ -13,7 +13,7 @@ For the latest published release:
 1. Open the [v0.0.0 GitHub Release](https://github.com/tarunag10/ai-switchboard/releases/tag/v0.0.0) and download `Mac-AI-Switchboard_0.0.0-signed-notarized-aarch64.dmg` for Apple Silicon. Verify it against the adjacent `.sha256` release asset before opening it. This is the latest published release, not the current source version.
 2. Open the DMG and drag **AI Switchboard for Mac** into **Applications**. Current compatibility bundles may still appear as **Mac AI Switchboard** in Finder and `/Applications`.
 3. Launch the app from Applications.
-4. On first launch, approve the local runtime install. The app downloads a self-contained Python runtime and managed tools into `~/Library/Application Support/Mac AI Switchboard`.
+4. On first launch, approve the local runtime install. The app downloads a self-contained Python runtime and managed tools into `~/Library/Application Support/AI Switchboard` (existing `Mac AI Switchboard` storage is migrated on first launch).
 5. Choose **Full optimization**, **Headroom only**, **RTK only**, or **Off mode**.
 
 Public download copy should use the label **Download AI Switchboard for Mac**, identify the exact version and link to its GitHub Release. The `Mac-AI-Switchboard_<version>.dmg` naming pattern is illustrative; use the actual signed release asset filename, including architecture and signing suffixes where present, and keep the compatibility note visible for the legacy bundle name. Do not call the website-hosted `0.0.2` candidate the current release until its source commit and macOS checks are recorded. See [feature availability](feature-availability.md) for what may be claimed about each build.
@@ -76,7 +76,7 @@ From a source checkout:
 
 ```bash
 npm install
-npm run build:linux          # deb + AppImage -> dist/linux/
+npm run build:linux          # deb + AppImage + rpm -> dist/linux/
 npm run check:linux-bundle   # bundle contract + artifact inspection
 ```
 
@@ -87,6 +87,8 @@ enabled):
 
 ```bash
 sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
+# Fedora / RHEL family:
+sudo dnf install ./dist/linux/AI-Switchboard-<version>-1.x86_64.rpm
 ```
 
 Or install the AppImage into your user account without root:
@@ -101,15 +103,16 @@ and writes `~/.local/share/applications/ai-switchboard.desktop`. Uninstall with
 
 Linux first-run footprint:
 
-- `~/.local/share/Mac AI Switchboard` — managed runtimes, tools, logs, receipts,
-  backups, caches, and Repo Intelligence summaries (same storage directory name
-  as macOS for compatibility).
+- `~/.local/share/ai-switchboard` — managed runtimes, tools, logs, receipts,
+  backups, caches, and Repo Intelligence summaries.
+- `~/.local/share/Mac AI Switchboard` and `~/.local/share/Headroom` — preserved
+  legacy storage after first-launch migration.
 - `~/.local/share/Headroom` — preserved legacy storage after migration.
 - `~/.config/autostart/ai-switchboard.desktop` — only when launch at login is on.
 - `~/.local/share/com.tarunagarwal.mac-ai-switchboard` and
   `~/.cache/com.tarunagarwal.mac-ai-switchboard` — WebKitGTK website data/cache.
 - Keyring entries in the desktop Secret Service (`secret-tool`), or the
-  owner-only file store `~/.local/share/Mac AI Switchboard/config/secrets-linux`
+  owner-only file store `~/.local/share/ai-switchboard/config/secrets-linux`
   when no Secret Service is running.
 
 Settings → Uninstall and Rollback Center remove the XDG autostart entry, the
@@ -160,8 +163,8 @@ Do not share a public DMG until all gates are true:
 
 AI Switchboard for Mac may write:
 
-- `~/Library/Application Support/Mac AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
-- `~/Library/Application Support/Headroom` may remain as preserved legacy storage after first-launch migration.
+- `~/Library/Application Support/AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
+- `~/Library/Application Support/Mac AI Switchboard` and `~/Library/Application Support/Headroom` may remain as preserved legacy storage after first-launch migration.
 - `~/.claude/settings.json` plus `~/.claude/hooks/` when Claude Code routing or RTK hooks are enabled.
 - `~/.codex/config.toml` and shell profile managed blocks when Codex routing is enabled.
 - macOS Keychain entries for app/session secrets.

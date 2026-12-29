@@ -1,5 +1,6 @@
 import { managedChangeRecords } from "./managedChanges";
 import type { UninstallDryRunReport } from "./types";
+import { platformDisplayName } from "./platformInfo";
 
 export interface UninstallDisclosureItem {
   id: string;
@@ -9,12 +10,12 @@ export interface UninstallDisclosureItem {
   backupPath: string | null;
 }
 
-export const uninstallDisclosureTitle = "Uninstall AI Switchboard for Mac?";
+export const uninstallDisclosureTitle = `Uninstall ${platformDisplayName()}?`;
 
 export const uninstallCleanupDisclosureItems: UninstallDisclosureItem[] = [
   {
     id: "macos-current-bundle-data",
-    text: "Remove current AI Switchboard for Mac preferences, caches, WebKit data, HTTP storage, saved state, logs, and launch agent.",
+    text: `Remove current ${platformDisplayName()} preferences, caches, WebKit data, HTTP storage, saved state, logs, and launch agent.`,
     paths: [
       "~/Library/Preferences/com.tarunagarwal.mac-ai-switchboard.plist",
       "~/Library/Caches/com.tarunagarwal.mac-ai-switchboard",
@@ -51,13 +52,13 @@ export const uninstallDisclosureItems: UninstallDisclosureItem[] =
     .concat(uninstallCleanupDisclosureItems);
 
 export const uninstallDisclosureFooter =
-  "You can reinstall later by launching AI Switchboard for Mac again. Use Off mode instead if you only want to stop routing without deleting runtime files.";
+  `You can reinstall later by launching ${platformDisplayName()} again. Use Off mode instead if you only want to stop routing without deleting runtime files.`;
 
 export function formatUninstallDryRunReport(
   items: UninstallDisclosureItem[] = uninstallDisclosureItems,
 ) {
   return [
-    "AI Switchboard for Mac uninstall dry-run",
+    `${platformDisplayName()} uninstall dry-run`,
     "No files are changed by this report.",
     "Managed footprint source: Rollback Center inventory.",
     `Items: ${items.length}`,
@@ -79,7 +80,7 @@ export function formatBackendUninstallDryRunReport(
   report: UninstallDryRunReport,
 ) {
   return [
-    "AI Switchboard for Mac uninstall dry-run",
+    `${platformDisplayName()} uninstall dry-run`,
     "No files are changed by this report.",
     `Generated: ${report.generatedAt}`,
     `Targets: ${report.targets.length}`,

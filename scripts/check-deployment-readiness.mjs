@@ -350,16 +350,30 @@ const requiredDocSignals = {
   ],
   "docs/architecture.md": [
     "src-tauri/src/repo_intelligence.rs",
-    "new runtime storage lives under `~/Library/Application Support/Mac AI Switchboard`",
+    "new runtime storage lives under the per-platform app directory",
     "records `config/migrations.json`",
     "preserves the legacy directory for one-release compatibility",
-    "Application Support/Mac AI Switchboard/config/repo-intelligence-latest.json",
+    "Application Support/AI Switchboard/config/repo-intelligence-latest.json",
     "repo-intelligence-latest.json",
     "--pack implementation --format markdown",
     "Default packs exclude secret-like paths",
     "User repositories are not modified",
     "path-based import/dependency edges",
     "reverse dependency hubs",
+  ],
+  "src-tauri/src/repo_intelligence_tests/classify_and_packs.rs": [
+    "builds_repo_graph_summary_for_agent_context",
+    "top_directories",
+    "config_hubs",
+    "dependency_hubs",
+  ],
+  "src-tauri/src/repo_intelligence_tests/symbols.rs": [
+    "builds_symbol_graph_from_indexed_sources",
+  ],
+  "src-tauri/src/repo_intelligence/graph_hubs.rs": [
+    "config_hubs",
+    "dependency_hubs",
+    "is_dependency_hub",
   ],
   "docs/repo-memory-mcp.md": [
     "Connector Consumption Matrix",
@@ -472,9 +486,11 @@ const requiredSourceSignals = {
     "automation_gates",
     "manual_workflow",
   ],
-  "src-tauri/src/client_adapters_tests.rs": [
-    "detection_evidence",
+  "src-tauri/src/client_adapters_tests/part1.rs": [
     "planned_connector_registry_includes_backend_detection_metadata",
+  ],
+  "src-tauri/src/client_adapters_tests/part2.rs": [
+    "detection_evidence",
   ],
   "src-tauri/src/client_setup_apply.rs": [
     "Automatic setup is not supported yet for {other}",
@@ -546,16 +562,10 @@ const requiredSourceSignals = {
     "pub graph: Option<RepoGraphSummary>",
     "pub dependency_hubs",
   ],
-  "src-tauri/src/repo_intelligence.rs": [
+  "src-tauri/src/repo_intelligence/index_build.rs": [
     "build_repo_graph_summary",
     "build_repo_symbols",
     "build_symbol_edges",
-    "builds_repo_graph_summary_for_agent_context",
-    "builds_symbol_graph_from_indexed_sources",
-    "top_directories",
-    "config_hubs",
-    "dependency_hubs",
-    "is_dependency_hub",
   ],
   "src/components/SettingsReleaseReadinessCard.tsx": [
     "releaseReadinessGroups",
@@ -673,10 +683,8 @@ const requiredSourceSignals = {
     "Repo Memory MCP service is unhealthy",
     "descriptor, repo-memory script, and Node runtime evidence must be healthy",
   ],
-  "src-tauri/src/state.rs": [
-    "repo_memory_mcp_service_healthy",
-    "service_unhealthy",
-  ],
+  "src-tauri/src/state.rs": ["repo_memory_mcp_service_healthy"],
+  "src-tauri/src/state/repo_memory_mcp.rs": ["service_unhealthy"],
   "scripts/repo-intelligence.mjs": [
     "buildRepoSymbols",
     "buildSymbolEdges",

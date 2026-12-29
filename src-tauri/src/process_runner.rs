@@ -724,11 +724,13 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn streaming_runner_rejects_retained_output_above_the_bound() {
+        // Generous timeout so the 1.5M-line stream finishes even on a loaded
+        // host; this test asserts the retained-output capture limit, not timing.
         let error = run_command_streaming_with_timeout(
             Path::new("/bin/sh"),
             &["-c", "yes x | head -c 3000000"],
             Path::new("/tmp"),
-            Duration::from_secs(2),
+            Duration::from_secs(15),
             &mut |_| {},
         )
         .expect_err("streaming output must fail closed")

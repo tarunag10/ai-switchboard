@@ -63,6 +63,7 @@ load-sensitive (passes 3/3 in isolation). CI and `npm run test:desktop` already 
     `usr/bin/mac-ai-switchboard`, `usr/share/applications/AI Switchboard.desktop`,
     and `usr/share/icons/hicolor/{256x256,128x128,32x32}/apps/mac-ai-switchboard.png`
   - `dist/linux/AI-Switchboard_0.0.2_amd64.AppImage` (90,884,600 bytes; ELF header verified)
+  - `dist/linux/AI-Switchboard-0.0.2-1.x86_64.rpm` (13.6 MB; RPM lead magic `ed ab ee db` verified)
   - `dist/linux/SHA256SUMS` (verified by the gate)
 - `npm run check:linux-bundle -- --require-artifacts` → `Linux bundle check passed.`
 - Packaged binary smoke with an isolated `HOME`/`XDG_*`:
@@ -113,10 +114,9 @@ A read-only review subagent audited the diff; the actionable findings were fixed
 - **GUI runtime smoke with a display server** could not be executed on this headless host; the
   packaged binary was exercised through its headless CLI (`--print-managed-footprint`,
   `--uninstall-dry-run`) and the Headroom proxy was exercised directly (above).
-- **Pre-existing gate failures on `main`** (not introduced by this work):
-  `check:god-file-registry` reports `src-tauri/src/optimization/model_routing.rs` at 1,445 lines
-  vs ceiling 1,385 (last touched by `ddf8d7e`); needs a split (`P3.4-model`) or an intentional
-  registry baseline bump.
+- **Gate drift closed** — see §6: the `model_routing.rs` split and the stale god-file
+  registry baselines are fixed; `check:god-file-registry`, `check:god-file-splits`,
+  `check:file-size-budget`, `check:phase3-maintainability`, and `check:phase3-routing` are green.
 
 ## 5. Final verification run (after all fixes)
 
@@ -131,3 +131,102 @@ A read-only review subagent audited the diff; the actionable findings were fixed
 | Bundle gate | `npm run check:linux-bundle -- --require-artifacts` | `Linux bundle check passed.` |
 | Packaged binary | extracted deb `--print-managed-footprint`, `--uninstall-dry-run`; AppImage `APPIMAGE_EXTRACT_AND_RUN=1 … --print-managed-footprint` | exit 0, XDG paths only |
 | Governance gates | `check:release-truth`, `check:repo-slug`, `check:app-identity`, `check:branding`, `check:design-system`, `check:ui-wiring`, `check:connectors`, `check:local-only-network`, `check:switchboard-contracts`, `check:repo-intelligence-map`, `check:implementation-plan-master`, `check:deployment`, `check:local-artifacts`, `check:god-file-splits`, `check:switchboard-cli`, `check:linux-bundle`, `check:release-documentation-drift`, `release:ready` | all exit 0 |
+
+
+## 6. Gap close-out pass (2026-12-28, second commit)
+
+| Gap | Result |
+| --- | --- |
+| `model_routing.rs` god file | Split: `model_routing.rs` 1,445 → 891 lines; its `#[cfg(test)] mod tests` moved verbatim to `model_routing_tests.rs` (554 lines) via `#[cfg(test)] #[path = "model_routing_tests.rs"] mod tests;` (same pattern as `client_adapters_tests.rs`). Rust tests for the module: 35 passed. |
+| God-file registry drift | `fixtures/god-file-registry.json`: model_routing baseline reconciled to 891 (+10 growth); `optimization-model-routing-tests` split module + watchlist entry added; stale `telemetry_store_tests.rs` baseline reconciled 504 → 751; pre-existing untracked oversized telemetry submodules registered in watchlist at current size (`router_shadow.rs` 1,722, `router_shadow_tests.rs` 890, `model_routing_evidence.rs` 722) with 10-line caps. `benchmarks/god-file-registry-report.json` re-exported. |
+| `check:phase3-maintainability` | Docs needle `Repo-local preview` added to `docs/platform-support.md`; focused file-size budget green (35 files checked, 8 tracked oversize). Exit 0. |
+| `check:phase3-routing` | Exit 0 (`passed 8 suites`). |
+| GUI smoke under a display server | Headless GTK via `broadwayd :9`: `GDK_BACKEND=broadway BROADWAY_DISPLAY=:9 WAYLAND_DISPLAY=dummy-0 WEBKIT_DISABLE_COMPOSITING_MODE=1` + packaged deb binary. Process stayed alive until the 35 s timeout; created `~/.local/share/Mac AI Switchboard/{config,semantic-cache.sqlite3,telemetry}` and WebKitGTK data dir; proxy intercept listened on `127.0.0.1:6767` (owned by the app PID); log had one initial `proxy intercept … respawning` WARN and no ERROR lines. |
+| Linux packaging polish | `.rpm` bundle target added (`bundle.targets = deb, appimage, rpm`), built as `AI-Switchboard-0.0.2-1.x86_64.rpm` (13.6 MB), inspected by `check:linux-bundle`, documented (`dnf install`), and picked up by `release-linux.yml`. |
+| Artifact signing | `scripts/sign-linux-artifacts.sh` (GPG detached ASCII signatures for deb/AppImage/rpm + `SHA256SUMS.asc`, skip-mode when no key) wired into `release-linux.yml` via `LINUX_GPG_PRIVATE_KEY` / `LINUX_ARTIFACT_GPG_KEY`; verified locally with a throwaway key (`gpg --verify` Good signature, `sha256sum -c` OK, no-key mode exits 0). |
+| aarch64 local build | Not possible on this x86_64 host without an aarch64 C cross-compiler: `rustup target add aarch64-unknown-linux-gnu` + `cargo check --target aarch64-unknown-linux-gnu` stops in `ring v0.17.14`'s build script (`CC` is host gcc; no clang present). CI builds natively on `ubuntu-22.04-arm` in `release-linux.yml`. |
+| Flaky launcher-chain test | `launcher_replacement_after_plan_validation_invalidates_the_plan` could see an identical identity when Linux reused the freed symlink inode within one timestamp tick; the replaced symlink now gets a deterministic mtime via `utimensat(AT_SYMLINK_NOFOLLOW)`. |
+| Still open | Linux updater feed (minisign key + endpoint; `createUpdaterArtifacts` stays false), Windows port, signed-release key material for the optional GPG step. |
+
+## 7. OSS feature pack (2026-12-28, third commit)
+
+Integrated the implementable suggestions from the OSS landscape report; see
+[../oss-features.md](../oss-features.md) for the feature-by-feature contract.
+Rust modules `request_log`, `provider_presets`, `provider_failover`,
+`mcp_registry`, `skills_inventory`, `usage_blocks`, `usage_export` and the
+`oss_commands` command set are registered in `lib.rs`; the desktop binary gained
+eight headless flags (`--print-request-log-summary`, `--export-request-log`,
+`--print-provider-presets`, `--print-provider-failover`, `--print-mcp-registry`,
+`--print-skills-inventory`, `--print-usage-blocks`, `--export-savings-ledger`);
+the Transport observations panel shows the backend summary and adds Copy
+JSON / Copy CSV actions.
+
+Supporting test-infrastructure fixes landed with the pack:
+
+- `src/test/setup.ts`: on Node ≥ 25 the runtime's experimental global
+  `localStorage` accessor shadows jsdom's Storage (vitest's jsdom env only
+  overrides allowlisted globals), so bare `localStorage` reads became
+  `undefined`. Setup now installs an in-memory `Storage` fallback only when
+  `globalThis.localStorage` is undefined (jsdom on Node 22 is untouched).
+- `codex_npm_macho_tests` / `codex_npm_launcher_chain_tests`: path-replacement
+  tests accept either fail-closed error (`FileChanged` / `ProbeIdentityMismatch`
+  or `RevalidationFailed` when the parent directory mtime ticks first);
+  60/60 repetitions pass per test on Linux.
+- `src/lib/godFileRegistry.test.ts`: expectations updated for the reconciled
+  registry (3 god files + 5 watchlist files = 8 tracked oversize paths).
+
+## 8. God-file split pass (P3.4 + first TrayApp slice)
+
+P3.4-model-routing-split / P3.4-telemetry-store-split / P3.4-telemetry-tests-split landed:
+
+| Facade | Before | After | Submodules |
+| --- | --- | --- | --- |
+| `optimization/model_routing.rs` | 891 | 25 | `model_routing/{policy 225, evidence 319, routing 211, helpers 132}` |
+| `optimization/model_routing_tests.rs` | 554 | 17 | `model_routing_tests/{routing 358, evidence 186}` |
+| `optimization/telemetry_store.rs` | 451 | 342 | `telemetry_store/schema.rs` 117 |
+| `optimization/telemetry_store_tests.rs` | 751 | 13 | `telemetry_store_tests/{store 122, evidence 181, export 367, metrics 78}` |
+| `optimization/telemetry_store/router_shadow.rs` | 1,722 | 222 | `router_shadow/{model 304, completion 422, schema 182, decision_store 257, load 260, support 99}` |
+| `optimization/telemetry_store/router_shadow_tests.rs` | 890 | 122 | `router_shadow_tests/{canonical 140, store 346, completion 289}` |
+| `optimization/telemetry_store/model_routing_evidence.rs` | 722 | 109 | `model_routing_evidence/{evidence 262, references 360}` |
+
+Verification: `cargo test --lib -- --test-threads=1` → 1,550 passed / 0 failed; optimization
+module filter 105 passed; registry/god-file/file-size-budget/repo-map/maintainability and
+13 governance checks green; report regenerated (`benchmarks/god-file-registry-report.json`).
+
+First `TrayApp.tsx` extraction (P3.3-watchlist): pure runtime-health + callout derivation
+moved to `src/lib/trayRuntimeHealth.ts` with `trayRuntimeHealth.test.ts` (7 tests);
+`TrayApp.tsx` 3,661 → 3,507 lines. Remaining `TrayApp.tsx`, `state.rs`, `tool_manager.rs`
+and `repo_intelligence.rs` splits are the next slices.
+
+Second slice (state.rs): `src-tauri/src/state.rs` 5,179 → 527 lines with six `impl AppState`
+modules under `src-tauri/src/state/` (`app_state_core` 291, `app_state_upgrade` 556,
+`app_state_runtime` 281, `app_state_cache` 375, `app_state_savings` 120, `app_state_pricing`
+441) and the 86-test inline module moved to `src-tauri/src/state_tests.rs` (registered as
+`#[path]` tests module). 78 state tests pass.
+
+Third slice (tool_manager.rs): 5,091 → 621 lines with six `impl ToolManager` modules under
+`src-tauri/src/tool_manager/` (`impl_core` 364, `impl_bootstrap` 424, `impl_upgrade` 405,
+`impl_recovery` 403, `impl_inplace` 430, `impl_mcp` 231) and the 105-test inline module
+moved to `src-tauri/src/tool_manager_tests.rs`. 105 tool-manager tests pass.
+
+Fourth slice (repo_intelligence, pricing, lib, client_adapters_tests):
+`repo_intelligence.rs` 6,172 → 314 + 10 modules (`config_readiness`, `responses`,
+`index_metadata`, `index_build`, `symbols`, `edges`, `import_bindings`, `references`,
+`specifiers`, `graph_hubs`, ≤426) + `repo_intelligence_tests/*` 6 modules;
+`pricing.rs` 4,658 → 207 + `pricing/{identity,plans,remote_account,pricing_gate,profile_parse,http}.rs`
+(≤430) + `pricing_tests/*` 6 modules; `lib.rs` 4,140 → 760 + `runtime_helpers.rs` (315),
+`tray_setup.rs` (453), `lib_tests/*` 6 modules (126 tests); `client_adapters_tests.rs`
+5,248 → 250 + `client_adapters_tests/part1..13.rs` (119 tests; `client_connector_status`
+proof check now concatenates the parts). Repo-intelligence tests 50 pass, pricing 95 pass.
+
+Fifth slice: `state_tests.rs` 2,588 → 186 + `state_tests/part1..6.rs` (78 tests);
+`tool_manager_tests.rs` 2,237 → 136 + `tool_manager_tests/part1..6.rs` (106 tests);
+`TrayApp.tsx` 3,507 → 3,494 with `deriveLifetimeSavings` extracted to
+`src/lib/trayLifetimeSavings.ts` (+4 unit tests).
+
+Sixth slice / verification: split-module gate references were repointed (connector
+lifecycle matrix, planned connectors, local-only network, runtime savings
+attribution, full-window contract, phase-6 hardening, security baseline fixture).
+`npm run check:governance` now completes end to end on Linux in ~19 minutes with
+deterministic concurrency (RUST_TEST_THREADS=1, `[phase6] passed 5 Cargo suites`) and
+exits 0.

@@ -165,6 +165,45 @@ fn payload_file_mutation_after_hash_is_detected() {
     ));
 }
 
+/// Fail-closed outcome for a launcher replacement: either the launcher link
+/// identity changed (`ProbeIdentityMismatch`) or the directory-chain
+/// revalidation noticed the parent directory mtime tick first
+/// (`FileChanged` / `RevalidationFailed`). Both refuse to trust the swapped path.
+fn assert_fail_closed<T: std::fmt::Debug>(result: Result<T, CodexNpmChainCollectionError>) {
+    match result {
+        Err(CodexNpmChainCollectionError::ProbeIdentityMismatch) => {}
+        Err(CodexNpmChainCollectionError::Filesystem(
+            _,
+            CodexNpmFsError::FileChanged | CodexNpmFsError::RevalidationFailed,
+        )) => {}
+        other => panic!("expected a fail-closed identity error, got {other:?}"),
+    }
+}
+
+fn set_symlink_mtime(path: &std::path::Path, seconds: i64) {
+    use std::os::unix::ffi::OsStrExt;
+    let c_path = std::ffi::CString::new(path.as_os_str().as_bytes()).expect("cstring path");
+    let times = [
+        libc::timespec {
+            tv_sec: seconds as libc::time_t,
+            tv_nsec: 0,
+        },
+        libc::timespec {
+            tv_sec: seconds as libc::time_t,
+            tv_nsec: 0,
+        },
+    ];
+    let rc = unsafe {
+        libc::utimensat(
+            libc::AT_FDCWD,
+            c_path.as_ptr(),
+            times.as_ptr(),
+            libc::AT_SYMLINK_NOFOLLOW,
+        )
+    };
+    assert_eq!(rc, 0, "utimensat symlink mtime");
+}
+
 #[test]
 fn launcher_replacement_after_plan_validation_invalidates_the_plan() {
     let fixture = Fixture::new();
@@ -175,12 +214,13 @@ fn launcher_replacement_after_plan_validation_invalidates_the_plan() {
             fs::remove_file(&link).expect("remove launcher link");
             symlink("../lib/node_modules/@openai/codex/bin/codex.js", &link)
                 .expect("replace launcher link");
+            // Give the replacement a distinct mtime: Linux filesystems can reuse
+            // the freed inode immediately and coarse timestamps can land in the
+            // same tick, which would make the new symlink look identical.
+            set_symlink_mtime(&link, 1_000_000);
         }
     });
-    assert_eq!(
-        result.unwrap_err(),
-        CodexNpmChainCollectionError::ProbeIdentityMismatch
-    );
+    assert_fail_closed(result);
 }
 
 #[test]
@@ -204,10 +244,7 @@ fn launcher_swap_and_restore_cannot_mix_probe_and_descriptor_generations() {
         }
         _ => {}
     });
-    assert_eq!(
-        result.unwrap_err(),
-        CodexNpmChainCollectionError::ProbeIdentityMismatch
-    );
+    assert_fail_closed(result);
 }
 
 #[test]

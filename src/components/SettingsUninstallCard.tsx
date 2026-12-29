@@ -1,3 +1,4 @@
+import { platformDisplayName } from "../lib/platformInfo";
 interface SettingsUninstallCardProps {
   onOpenUninstallDialog: () => void;
 }
@@ -11,9 +12,9 @@ export function SettingsUninstallCard({
         <div>
           <h3>Uninstall</h3>
           <p>
-            Reverses AI Switchboard for Mac changes: removes routing hooks,
+            Reverses {platformDisplayName()} changes: removes routing hooks,
             managed runtime storage, app state, login item, known Keychain
-            entries, and managed config blocks. AI Switchboard for Mac will quit
+            entries, and managed config blocks. {platformDisplayName()} will quit
             when done.
           </p>
         </div>
@@ -22,7 +23,7 @@ export function SettingsUninstallCard({
           onClick={onOpenUninstallDialog}
           type="button"
         >
-          Uninstall AI Switchboard for Mac
+          Uninstall {platformDisplayName()}
         </button>
       </div>
     </article>

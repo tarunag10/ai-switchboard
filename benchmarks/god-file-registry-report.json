@@ -1,45 +1,57 @@
 {
-  "generatedAt": "2026-08-06T14:43:26.374Z",
+  "generatedAt": "2026-12-29T00:05:47.289Z",
   "defaultBudget": {
     "maxLines": 450,
     "maxBytes": 40960
   },
   "entries": [
     {
+      "id": "optimization-model-routing",
+      "path": "src-tauri/src/optimization/model_routing.rs",
+      "domain": "model-routing-policy-and-evidence",
+      "splitSlice": "P3.4-model-routing-split",
+      "baselineLines": 25,
+      "measuredLines": 25,
+      "growthLines": 0,
+      "lineCeiling": 35,
+      "withinGrowth": true,
+      "measuredBytes": 708
+    },
+    {
+      "id": "optimization-telemetry-store",
+      "path": "src-tauri/src/optimization/telemetry_store.rs",
+      "domain": "optimization-telemetry-persistence",
+      "splitSlice": "P3.4-telemetry-store-split",
+      "baselineLines": 342,
+      "measuredLines": 342,
+      "growthLines": 0,
+      "lineCeiling": 343,
+      "withinGrowth": true,
+      "measuredBytes": 10553
+    },
+    {
+      "id": "optimization-telemetry-store-tests",
+      "path": "src-tauri/src/optimization/telemetry_store_tests.rs",
+      "domain": "optimization-telemetry-tests",
+      "splitSlice": "P3.4-telemetry-tests-split",
+      "baselineLines": 13,
+      "measuredLines": 13,
+      "growthLines": 0,
+      "lineCeiling": 23,
+      "withinGrowth": true,
+      "measuredBytes": 371
+    },
+    {
       "id": "tray-app-controller",
       "path": "src/app/TrayApp.tsx",
       "domain": "desktop-shell",
-      "splitSlice": "P3.3",
-      "baselineLines": 5042,
-      "measuredLines": 4847,
-      "growthLines": -195,
-      "lineCeiling": 5192,
+      "splitSlice": "P3.3-watchlist",
+      "baselineLines": 3541,
+      "measuredLines": 3494,
+      "growthLines": -47,
+      "lineCeiling": 3691,
       "withinGrowth": true,
-      "measuredBytes": 164459
-    },
-    {
-      "id": "client-setup-apply",
-      "path": "src-tauri/src/client_setup_apply.rs",
-      "domain": "managed-client-routing",
-      "splitSlice": "P3.3",
-      "baselineLines": 1882,
-      "measuredLines": 1621,
-      "growthLines": -261,
-      "lineCeiling": 1982,
-      "withinGrowth": true,
-      "measuredBytes": 63263
-    },
-    {
-      "id": "optimization-dashboard",
-      "path": "src/components/OptimizationDashboard.tsx",
-      "domain": "compression-ui",
-      "splitSlice": "P3.3",
-      "baselineLines": 610,
-      "measuredLines": 129,
-      "growthLines": -481,
-      "lineCeiling": 660,
-      "withinGrowth": true,
-      "measuredBytes": 4942
+      "measuredBytes": 117085
     }
   ]
 }

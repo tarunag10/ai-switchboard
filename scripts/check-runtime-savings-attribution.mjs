@@ -17,7 +17,16 @@ const dashboardCommandsSource = fs.readFileSync(
   "src-tauri/src/dashboard_commands.rs",
   "utf8",
 );
-const stateSource = fs.readFileSync("src-tauri/src/state.rs", "utf8");
+const stateSource = [
+  fs.readFileSync("src-tauri/src/state.rs", "utf8"),
+  ...(fs.existsSync("src-tauri/src/state")
+    ? fs
+        .readdirSync("src-tauri/src/state")
+        .filter((entry) => entry.endsWith(".rs"))
+        .sort()
+        .map((entry) => fs.readFileSync(`src-tauri/src/state/${entry}`, "utf8"))
+    : []),
+].join("\n");
 const stateSavingsSource = fs.readFileSync(
   "src-tauri/src/state/savings.rs",
   "utf8",

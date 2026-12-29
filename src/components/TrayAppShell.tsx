@@ -35,6 +35,7 @@ import { estimateRepoIntelligenceSavings, type RepoIntelligenceSummary } from ".
 import type { SavingsChartMode } from "./SavingsChartTooltip";
 import type { SavingsCalculatorScope } from "../lib/savingsCalculator";
 import { repoIntelligencePreview } from "./RepoIntelligencePreview";
+import { platformDisplayName } from "../lib/platformInfo";
 
 type TrayShellHomeProps = Omit<HomeViewProps, "hidden">;
 
@@ -766,12 +767,12 @@ export function TrayAppShell({
               <h3>
                 {appUpdateReadyToRestart
                   ? `Restart to finish updating ${appUpdateAvailable.version}`
-                  : `AI Switchboard for Mac ${appUpdateAvailable.version} is available`}
+                  : `${platformDisplayName()} ${appUpdateAvailable.version} is available`}
               </h3>
               <p>
                 {appUpdateReadyToRestart
-                  ? "The new version has been installed. Restart AI Switchboard for Mac when you are ready to switch over."
-                  : "AI Switchboard for Mac found a new release in the background. Nothing will install until you confirm it here."}
+                  ? `The new version has been installed. Restart ${platformDisplayName()} when you are ready to switch over.`
+                  : `${platformDisplayName()} found a new release in the background. Nothing will install until you confirm it here.`}
               </p>
               <ul className="api-key-guide">
                 <li>Current version: {appUpdateAvailable.currentVersion}</li>

@@ -22,7 +22,7 @@ are indexed in [Architecture Decision Records](adr/README.md).
 
 The downloadable app stays small: it ships the Tauri shell, Rust backend, and installer logic. Third-party Python components are fetched on first launch into AI Switchboard for Mac's managed application support directory.
 
-The packaged app identity is `Mac AI Switchboard`, and new runtime storage lives under `~/Library/Application Support/Mac AI Switchboard`. On first launch after an older build, the app copies legacy `~/Library/Application Support/Headroom` storage into the current app storage path, records `config/migrations.json`, and preserves the legacy directory for one-release compatibility with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
+The packaged app identity is `Mac AI Switchboard`, and new runtime storage lives under the per-platform app directory (`~/Library/Application Support/AI Switchboard` on macOS, `~/.local/share/ai-switchboard` on Linux). On first launch after an older build, the app copies storage from the previous `Mac AI Switchboard` directory (or the legacy `Headroom` directory) into the current app storage path, records `config/migrations.json`, and preserves the legacy directory for one-release compatibility (both the previous `Mac AI Switchboard` and older `Headroom` directories) with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
 
 ## V1 Boundaries
 
@@ -87,7 +87,7 @@ Repo Intelligence exists to reduce repeated agent discovery work before large co
 The saved summary lives under managed app storage:
 
 ```text
-~/Library/Application Support/Mac AI Switchboard/config/repo-intelligence-latest.json
+~/Library/Application Support/AI Switchboard/config/repo-intelligence-latest.json
 ```
 
 User repositories are not modified.

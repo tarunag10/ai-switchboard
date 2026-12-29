@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import Clarity from "@microsoft/clarity";
-import App from "./App";
+import { preloadPlatformInfo } from "./lib/platformInfo";
 import { remoteTelemetryEnabled } from "./lib/localMode";
 import { sanitizeSentryEvent } from "./lib/telemetryRedaction";
 import "./styles/tokens.css";
@@ -62,14 +62,24 @@ window.addEventListener("headroom:boot-complete", () => {
   });
 });
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    {telemetryEnabled ? (
-      <Sentry.ErrorBoundary fallback={<p>Something went wrong.</p>}>
+// Platform-aware copy (base name vs macOS-suffixed name from backend) is
+// resolved from the backend before the app module graph is imported, so
+// module-level copy constants (uninstall disclosure, legal text, connector
+// alerts) are computed with the right platform value on first paint.
+async function bootstrap() {
+  await preloadPlatformInfo();
+  const { default: App } = await import("./App");
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      {telemetryEnabled ? (
+        <Sentry.ErrorBoundary fallback={<p>Something went wrong.</p>}>
+          <App />
+        </Sentry.ErrorBoundary>
+      ) : (
         <App />
-      </Sentry.ErrorBoundary>
-    ) : (
-      <App />
-    )}
-  </React.StrictMode>
-);
+      )}
+    </React.StrictMode>
+  );
+}
+
+void bootstrap();

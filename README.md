@@ -33,6 +33,7 @@ These captures show the current menu bar UI surface and live setup/status panels
 
 Visible docs:
 - [Token compression deep dive](docs/token-compression-deep-dive.md)
+- [SB-Compress engine](docs/compression-engine.md)
 - [Plan status ledger](docs/plan-status-ledger.md)
 - [Product roadmap plan](docs/product-roadmap-plan.md)
 - [Agent Control Center implementation plan](docs/agent-control-center-implementation-plan.md)
@@ -45,6 +46,7 @@ Visible docs:
 - [Repo map](docs/repo-map/README.md)
 - [Repo map compact context](docs/repo-map/COMPACT_CONTEXT.md)
 - [Linux desktop](docs/linux.md)
+- [OSS-inspired features](docs/oss-features.md)
 - [Repository audit (2026-12-28)](docs/audits/2026-12-28-repo-audit.md)
 - [Open-source landscape and suggestions (2026-12-28)](docs/audits/2026-12-28-oss-landscape.md)
 - [Linux port implementation and evidence (2026-12-28)](docs/audits/2026-12-28-linux-port.md)
@@ -140,13 +142,13 @@ that is a Codex model/provider configuration problem, not the usual Headroom com
 
 Headroom is the managed local optimization runtime used by Switchboard for proxy routing and prompt/context compression. Switchboard installs it into app-owned storage and controls whether supported clients route through it.
 
-The public macOS app name is **AI Switchboard for Mac**. Current compatibility builds may still use the legacy **Mac AI Switchboard** bundle, command, and storage names while the platform rebrand is staged. Primary app storage is:
+The public macOS app name is **AI Switchboard for Mac**. Current compatibility builds may still use the legacy **Mac AI Switchboard** bundle and command names while the platform rebrand is staged. Primary app storage is:
 
 ```text
-~/Library/Application Support/Mac AI Switchboard
+~/Library/Application Support/AI Switchboard
 ```
 
-On first launch after upgrading from older builds, Switchboard copies legacy `~/Library/Application Support/Headroom` storage into the app storage path and records `config/migrations.json`. The legacy directory is preserved for one-release compatibility with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
+On first launch after upgrading from older builds, Switchboard copies storage from the previous `~/Library/Application Support/Mac AI Switchboard` directory (or the older `~/Library/Application Support/Headroom` directory) into the app storage path and records `config/migrations.json`. The legacy directory is preserved for one-release compatibility with existing runtimes, logs, receipts, backups, cleanup paths, and reversible client setup state.
 
 ### RTK
 
@@ -223,8 +225,8 @@ Switchboard separates measured, estimated, and inferred savings instead of mergi
 
 Switchboard is designed to be reversible and explicit. Depending on mode and installed tools, it may write:
 
-- `~/Library/Application Support/Mac AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
-- `~/Library/Application Support/Headroom` may remain as preserved legacy storage after migration.
+- `~/Library/Application Support/AI Switchboard` for managed runtimes, tools, logs, receipts, backups, caches, and Repo Intelligence summaries.
+- `~/Library/Application Support/Mac AI Switchboard` and `~/Library/Application Support/Headroom` may remain as preserved legacy storage after migration.
 - `~/.claude/settings.json` and `~/.claude/hooks/` when Claude Code routing or RTK hooks are enabled.
 - `~/.codex/config.toml` and shell profile managed blocks when Codex routing is enabled.
 - macOS Keychain entries for app/session secrets.
@@ -277,18 +279,18 @@ The local install command installs, ad-hoc signs, smoke-checks, and opens the cu
 
 ### Linux desktop build
 
-Linux builds ship the same app as `.deb` and `.AppImage` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64):
+Linux builds ship the same app as `.deb`, `.AppImage`, and `.rpm` (Ubuntu 22.04+/Debian 12+/Fedora 36+, x86_64 and aarch64):
 
 ```bash
 npm install
-npm run build:linux            # deb + AppImage -> dist/linux/ + SHA256SUMS
+npm run build:linux            # deb + AppImage + rpm -> dist/linux/ + SHA256SUMS
 npm run check:linux-bundle     # package contract + artifact inspection
 sudo apt-get install ./dist/linux/AI-Switchboard_<version>_amd64.deb
 # or per-user AppImage install (no root):
 ./scripts/install-linux.sh dist/linux/AI-Switchboard_<version>_amd64.AppImage
 ```
 
-Linux uses XDG paths (`~/.local/share/Mac AI Switchboard`), XDG autostart (`~/.config/autostart/ai-switchboard.desktop`), and the desktop Secret Service via `secret-tool` with an owner-only `0600` file fallback. See [docs/linux.md](docs/linux.md) for requirements, the macOS → Linux parity matrix, and troubleshooting.
+Linux uses XDG paths (`~/.local/share/ai-switchboard`), XDG autostart (`~/.config/autostart/ai-switchboard.desktop`), and the desktop Secret Service via `secret-tool` with an owner-only `0600` file fallback. See [docs/linux.md](docs/linux.md) for requirements, the macOS → Linux parity matrix, and troubleshooting.
 
 ## Development
 
@@ -338,14 +340,23 @@ src/lib/managedChanges.ts Rollback Center inventory, dry-run, and execution-prev
 src/lib/savingsCalculator.ts Savings ledger display helpers
 src-tauri/src/insights.rs    Local recommendations
 src-tauri/src/runtime_distribution.rs Pinned Python/Headroom/RTK artifacts per platform (macOS + Linux)
-src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage, desktop entry, no macOS probe hook)
+src-tauri/tauri.linux.conf.json Linux bundle config (deb/AppImage/rpm, desktop entry, no macOS probe hook)
 src-tauri/linux/ai-switchboard.desktop Linux desktop entry template (incl. headroom:// deep link)
-scripts/build-linux.sh       Linux deb/AppImage build + SHA256SUMS into dist/linux/
+scripts/build-linux.sh       Linux deb/AppImage/rpm build + SHA256SUMS into dist/linux/
+scripts/sign-linux-artifacts.sh Optional GPG detached signatures for Linux artifacts
 scripts/install-linux.sh     Per-user AppImage installer / uninstaller
 scripts/check-linux-bundle.mjs Linux packaging contract + artifact gate
 scripts/                     Release, smoke, repo-intelligence, and validation helpers
 docs/                        Architecture, install, release, troubleshooting docs
+src-tauri/src/request_log.rs Request log summary + JSON/JSONL/CSV export
+src-tauri/src/provider_presets.rs Provider preset catalogue
+src-tauri/src/provider_failover.rs Failover chain + credential-pool planner
+src-tauri/src/mcp_registry.rs Read-only redacted MCP server registry
+src-tauri/src/skills_inventory.rs Skills/commands/prompts inventory
+src-tauri/src/usage_blocks.rs Rolling 5-hour usage blocks + alerts
+src-tauri/src/usage_export.rs Savings ledger CSV/JSON export
 docs/audits/                 Repo audit, open-source landscape, Linux port evidence
+docs/oss-features.md         OSS-inspired feature pack: surfaces, behaviour, deferrals
 research/                    Tool compatibility and planning notes
 ```
 

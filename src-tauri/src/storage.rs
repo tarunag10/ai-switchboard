@@ -3,17 +3,34 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use chrono::Utc;
 
+/// Oldest compatibility storage directory (pre-rename "Headroom" installs).
 pub const LEGACY_STORAGE_DIR_NAME: &str = "Headroom";
-pub const APP_STORAGE_DIR_NAME: &str = "Mac AI Switchboard";
+/// Previous cross-platform directory name, migrated to the per-platform name
+/// below and preserved on disk for one release as a rollback fallback.
+pub const PREVIOUS_STORAGE_DIR_NAME: &str = "Mac AI Switchboard";
+#[cfg(target_os = "macos")]
+pub const APP_STORAGE_DIR_NAME: &str = "AI Switchboard";
+#[cfg(not(target_os = "macos"))]
+pub const APP_STORAGE_DIR_NAME: &str = "ai-switchboard";
 const MIGRATIONS_FILE_NAME: &str = "migrations.json";
+
+/// Legacy directory names checked in order when the new app directory is missing.
+pub fn legacy_storage_dir_names() -> [&'static str; 2] {
+    [PREVIOUS_STORAGE_DIR_NAME, LEGACY_STORAGE_DIR_NAME]
+}
 
 pub fn app_data_dir() -> PathBuf {
     let base = app_data_base_dir();
     let app_dir = base.join(APP_STORAGE_DIR_NAME);
-    let legacy_dir = base.join(LEGACY_STORAGE_DIR_NAME);
 
-    if let Err(error) = migrate_legacy_storage_if_needed(&legacy_dir, &app_dir) {
-        log::warn!("storage migration skipped: {error:#}");
+    for legacy_name in legacy_storage_dir_names() {
+        if app_dir.exists() {
+            break;
+        }
+        let legacy_dir = base.join(legacy_name);
+        if let Err(error) = migrate_legacy_storage_if_needed(&legacy_dir, &app_dir) {
+            log::warn!("storage migration from {legacy_name} skipped: {error:#}");
+        }
     }
 
     app_dir
@@ -190,6 +207,37 @@ mod tests {
             "new"
         );
         assert!(!app.join("config/migrations.json").exists());
+    }
+
+    #[test]
+    fn storage_dir_name_is_platform_specific() {
+        if cfg!(target_os = "macos") {
+            assert_eq!(APP_STORAGE_DIR_NAME, "AI Switchboard");
+        } else {
+            assert_eq!(APP_STORAGE_DIR_NAME, "ai-switchboard");
+        }
+        assert_ne!(APP_STORAGE_DIR_NAME, PREVIOUS_STORAGE_DIR_NAME);
+        assert_eq!(
+            legacy_storage_dir_names(),
+            [PREVIOUS_STORAGE_DIR_NAME, LEGACY_STORAGE_DIR_NAME]
+        );
+    }
+
+    #[test]
+    fn previous_platform_storage_migrates_without_touching_legacy_dirs() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let previous = temp.path().join(PREVIOUS_STORAGE_DIR_NAME);
+        let app = temp.path().join(APP_STORAGE_DIR_NAME);
+        std::fs::create_dir_all(previous.join("config")).expect("previous config");
+        std::fs::write(previous.join("config/provider-failover.json"), "{}").expect("config");
+
+        migrate_legacy_storage_if_needed(&previous, &app).expect("migration");
+
+        assert!(previous.join("config/provider-failover.json").exists());
+        assert!(app.join("config/provider-failover.json").exists());
+        let record = std::fs::read_to_string(app.join("config/migrations.json")).expect("record");
+        assert!(record.contains(PREVIOUS_STORAGE_DIR_NAME));
+        assert!(record.contains("copy-preserve-legacy"));
     }
 
     #[test]

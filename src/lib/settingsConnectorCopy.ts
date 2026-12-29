@@ -10,6 +10,7 @@ import { formatPlannedConnectorConfigCreationPlansMarkdown } from "./plannedConn
 import type { ClientConnectorStatus } from "./types";
 import type { ManagedChangeRecord } from "./managedChanges";
 import type { ConnectorDossier } from "./plannedConnectors";
+import { platformDisplayName } from "./platformInfo";
 
 export const connectorSetupDetails: Record<string, string> = {
   claude_code:
@@ -42,13 +43,13 @@ export const connectorSetupDetails: Record<string, string> = {
 
 export const connectorUnavailableReasons: Record<string, string> = {
   claude_code:
-    "Claude Code was not detected. Install Claude Code, then reopen AI Switchboard for Mac.",
+    `Claude Code was not detected. Install Claude Code, then reopen ${platformDisplayName()}.`,
   codex:
-    "Codex was not detected. Install the Codex CLI, then reopen AI Switchboard for Mac.",
+    `Codex was not detected. Install the Codex CLI, then reopen ${platformDisplayName()}.`,
   gemini_cli:
-    "Gemini CLI was not detected. Install Gemini CLI, then reopen AI Switchboard for Mac.",
+    `Gemini CLI was not detected. Install Gemini CLI, then reopen ${platformDisplayName()}.`,
   opencode:
-    "OpenCode was not detected. Install OpenCode, then reopen AI Switchboard for Mac.",
+    `OpenCode was not detected. Install OpenCode, then reopen ${platformDisplayName()}.`,
   cursor:
     "Cursor automatic setup is off for now. Open Cursor settings and keep provider/model choices manual.",
   grok_cli:
@@ -64,8 +65,8 @@ export const connectorUnavailableReasons: Record<string, string> = {
   amazon_q:
     "Amazon Q managed sidecar setup is manual today. Keep AWS credentials, SSO, and profiles manual.",
   windsurf:
-    "Windsurf was not detected. Install Windsurf, then reopen AI Switchboard for Mac.",
-  zed_ai: "Zed was not detected. Install Zed, then reopen AI Switchboard for Mac.",
+    `Windsurf was not detected. Install Windsurf, then reopen ${platformDisplayName()}.`,
+  zed_ai: `Zed was not detected. Install Zed, then reopen ${platformDisplayName()}.`,
 };
 
 export function firstManagedConfigTarget(record: ManagedChangeRecord) {
