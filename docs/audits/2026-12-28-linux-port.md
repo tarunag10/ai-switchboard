@@ -223,3 +223,10 @@ Fifth slice: `state_tests.rs` 2,588 → 186 + `state_tests/part1..6.rs` (78 test
 `tool_manager_tests.rs` 2,237 → 136 + `tool_manager_tests/part1..6.rs` (106 tests);
 `TrayApp.tsx` 3,507 → 3,494 with `deriveLifetimeSavings` extracted to
 `src/lib/trayLifetimeSavings.ts` (+4 unit tests).
+
+Sixth slice / verification: split-module gate references were repointed (connector
+lifecycle matrix, planned connectors, local-only network, runtime savings
+attribution, full-window contract, phase-6 hardening, security baseline fixture).
+`npm run check:governance` now completes end to end on Linux in ~19 minutes with
+deterministic concurrency (RUST_TEST_THREADS=1, `[phase6] passed 5 Cargo suites`) and
+exits 0.
