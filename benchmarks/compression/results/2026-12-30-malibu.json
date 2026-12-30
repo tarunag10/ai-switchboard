@@ -1,0 +1,1579 @@
+{
+  "provider": "malibu",
+  "model": "deepseek-v4.1-flash-1214",
+  "proxy_port": 6789,
+  "timestamp": "2026-12-30T04:26:18Z",
+  "results": [
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "direct",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.563,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 5417,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 5419
+      },
+      "answer": "17",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "headroom",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 149.3,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 5373,
+          "tokens_after": 5373,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:recent_code"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:protected:analysis_context": 7,
+            "router:protected:recent_code": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 3.658,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 5417,
+        "prompt_tokens_details": {
+          "cached_tokens": 5376
+        },
+        "total_tokens": 5419
+      },
+      "answer": "17",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "5769",
+        "x-headroom-tokens-after": "5769",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "sb_compress",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 198.4,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 9645,
+          "estimated_tokens_after": 7493
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.56,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 4353,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 4355
+      },
+      "answer": "17",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "combined",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 192.2,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 9645,
+          "estimated_tokens_after": 7493
+        },
+        "headroom": {
+          "tokens_before": 4085,
+          "tokens_after": 4085,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.871,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 4353,
+        "prompt_tokens_details": {
+          "cached_tokens": 4352
+        },
+        "total_tokens": 4355
+      },
+      "answer": "17",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "4801",
+        "x-headroom-tokens-after": "4801",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "long_context_conversations",
+      "categories": [
+        "long-context conversations"
+      ],
+      "config": "direct",
+      "expected": "ORION-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.403,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 8243,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 8248
+      },
+      "answer": "ORION-42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "long_context_conversations",
+      "categories": [
+        "long-context conversations"
+      ],
+      "config": "headroom",
+      "expected": "ORION-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 23829.7,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 8302,
+          "tokens_after": 6886,
+          "tokens_saved": 1416,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.78": 10
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.97,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 8243,
+        "prompt_tokens_details": {
+          "cached_tokens": 8192
+        },
+        "total_tokens": 8248
+      },
+      "answer": "ORION-42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "9924",
+        "x-headroom-tokens-after": "9924",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:noop",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "long_context_conversations",
+      "categories": [
+        "long-context conversations"
+      ],
+      "config": "sb_compress",
+      "expected": "ORION-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 172.3,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 12720,
+          "estimated_tokens_after": 10050
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.495,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 6513,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 6518
+      },
+      "answer": "ORION-42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "long_context_conversations",
+      "categories": [
+        "long-context conversations"
+      ],
+      "config": "combined",
+      "expected": "ORION-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 21200.1,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 12720,
+          "estimated_tokens_after": 10050
+        },
+        "headroom": {
+          "tokens_before": 6372,
+          "tokens_after": 4862,
+          "tokens_saved": 1510,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70",
+            "router:mixed:0.70"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:mixed:0.70": 10
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.695,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 6513,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "total_tokens": 6518
+      },
+      "answer": "ORION-42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "7794",
+        "x-headroom-tokens-after": "7794",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:noop",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "legal_reasoning",
+      "categories": [
+        "legal reasoning"
+      ],
+      "config": "direct",
+      "expected": "15 March 2027",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.637,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 6504,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 6510
+      },
+      "answer": "15 March 2027",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "legal_reasoning",
+      "categories": [
+        "legal reasoning"
+      ],
+      "config": "headroom",
+      "expected": "15 March 2027",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 17333.0,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 6509,
+          "tokens_after": 5727,
+          "tokens_saved": 782,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.83",
+            "router:text:0.83"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.83": 2
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.687,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 6504,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "total_tokens": 6510
+      },
+      "answer": "15 March 2027",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "7413",
+        "x-headroom-tokens-after": "7413",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:noop",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "legal_reasoning",
+      "categories": [
+        "legal reasoning"
+      ],
+      "config": "sb_compress",
+      "expected": "15 March 2027",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 91.2,
+      "compression_meta": {
+        "sb": {
+          "pieces": 2,
+          "estimated_tokens_before": 8272,
+          "estimated_tokens_after": 8272
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.569,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 6504,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "total_tokens": 6510
+      },
+      "answer": "15 March 2027",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "legal_reasoning",
+      "categories": [
+        "legal reasoning"
+      ],
+      "config": "combined",
+      "expected": "15 March 2027",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 176.3,
+      "compression_meta": {
+        "sb": {
+          "pieces": 2,
+          "estimated_tokens_before": 8272,
+          "estimated_tokens_after": 8272
+        },
+        "headroom": {
+          "tokens_before": 6509,
+          "tokens_after": 5727,
+          "tokens_saved": 782,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.83",
+            "router:text:0.83"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.83": 2
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 0.015,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 6504,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "total_tokens": 6510
+      },
+      "answer": "15 March 2027",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "repository_analysis",
+      "categories": [
+        "repository analysis"
+      ],
+      "config": "direct",
+      "expected": "src/engine/widget.py",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.278,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 10,
+        "prompt_tokens": 14029,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 14039
+      },
+      "answer": "src/pkg_10/src/engine/widget.py",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "repository_analysis",
+      "categories": [
+        "repository analysis"
+      ],
+      "config": "headroom",
+      "expected": "src/engine/widget.py",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 22457.3,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 13308,
+          "tokens_after": 7971,
+          "tokens_saved": 5337,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:protected:recent_code",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58",
+            "router:kompress:0.58"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:protected:recent_code": 1,
+            "router:kompress:0.58": 9
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.49,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 8814,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 8820
+      },
+      "answer": "src/engine/widget.py",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "14970",
+        "x-headroom-tokens-after": "9870",
+        "x-headroom-tokens-saved": "5100",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:kompress:0.58,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "repository_analysis",
+      "categories": [
+        "repository analysis"
+      ],
+      "config": "sb_compress",
+      "expected": "src/engine/widget.py",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 223.5,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 18760,
+          "estimated_tokens_after": 13890
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.998,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 9919,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 9925
+      },
+      "answer": "src/engine/widget.py",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "repository_analysis",
+      "categories": [
+        "repository analysis"
+      ],
+      "config": "combined",
+      "expected": "src/engine/widget.py",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 15432.2,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 18760,
+          "estimated_tokens_after": 13890
+        },
+        "headroom": {
+          "tokens_before": 9198,
+          "tokens_after": 5325,
+          "tokens_saved": 3873,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:protected:recent_code",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49",
+            "router:kompress:0.49"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:protected:recent_code": 1,
+            "router:kompress:0.49": 9
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.038,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 6091,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 6097
+      },
+      "answer": "src/engine/widget.py",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "11390",
+        "x-headroom-tokens-after": "6765",
+        "x-headroom-tokens-saved": "4625",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:kompress:0.49,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "terminal_output",
+      "categories": [
+        "terminal output"
+      ],
+      "config": "direct",
+      "expected": "E_MEM_42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.143,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13456,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 13462
+      },
+      "answer": "E_MEM_42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "terminal_output",
+      "categories": [
+        "terminal output"
+      ],
+      "config": "headroom",
+      "expected": "E_MEM_42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 607.4,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 13043,
+          "tokens_after": 1860,
+          "tokens_saved": 11183,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.14",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:log:0.12": 7,
+            "router:log:0.14": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.697,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 2327,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 2333
+      },
+      "answer": "E_MEM_42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "17364",
+        "x-headroom-tokens-after": "2194",
+        "x-headroom-tokens-saved": "15170",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:log:0.12,router:log:0.12,router:log:0.12,router:log:0.12,router:log:0.14,router:log:0.12,router:log:0.12,router:log:0.12",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "terminal_output",
+      "categories": [
+        "terminal output"
+      ],
+      "config": "sb_compress",
+      "expected": "E_MEM_42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 173.9,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 13914,
+          "estimated_tokens_after": 13906
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.697,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13448,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664
+        },
+        "total_tokens": 13454
+      },
+      "answer": "E_MEM_42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "terminal_output",
+      "categories": [
+        "terminal output"
+      ],
+      "config": "combined",
+      "expected": "E_MEM_42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 539.6,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 13914,
+          "estimated_tokens_after": 13906
+        },
+        "headroom": {
+          "tokens_before": 13035,
+          "tokens_after": 1857,
+          "tokens_saved": 11178,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.14",
+            "router:log:0.12",
+            "router:log:0.12",
+            "router:log:0.12"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:log:0.12": 7,
+            "router:log:0.14": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.455,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 2323,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 2329
+      },
+      "answer": "E_MEM_42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "17364",
+        "x-headroom-tokens-after": "2193",
+        "x-headroom-tokens-saved": "15171",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:log:0.12,router:log:0.12,router:log:0.12,router:log:0.12,router:log:0.14,router:log:0.12,router:log:0.12,router:log:0.12"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "direct",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.561,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 10773,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 10778
+      },
+      "answer": "SITE-42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "headroom",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 17272.8,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 9940,
+          "tokens_after": 4609,
+          "tokens_saved": 5331,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.55",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:smart_crusher:0.54": 7,
+            "router:smart_crusher:0.55": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.034,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 5431,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 5436
+      },
+      "answer": "SITE-42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "5422",
+        "x-headroom-tokens-after": "3399",
+        "x-headroom-tokens-saved": "2023",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:smart_crusher:0.54,router:smart_crusher:0.54,router:smart_crusher:0.54,router:smart_crusher:0.54,router:smart_crusher:0.54,router:smart_crusher:0.55,router:smart_crusher:0.54,router:smart_crusher:0.54",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "sb_compress",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 223.4,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 10506,
+          "estimated_tokens_after": 8335
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.533,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 8424,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 8429
+      },
+      "answer": "SITE-42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "combined",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 14794.9,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 10506,
+          "estimated_tokens_after": 8335
+        },
+        "headroom": {
+          "tokens_before": 7591,
+          "tokens_after": 4424,
+          "tokens_saved": 3167,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.56",
+            "router:text:0.60",
+            "router:text:0.60"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.60": 7,
+            "router:text:0.56": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.84,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 5233,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "total_tokens": 5238
+      },
+      "answer": "SITE-42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "5406",
+        "x-headroom-tokens-after": "3394",
+        "x-headroom-tokens-saved": "2012",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:text:0.60,router:text:0.60,router:text:0.60,router:text:0.60,router:text:0.60,router:text:0.56,router:text:0.60,router:text:0.60",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "json_and_xml",
+      "categories": [
+        "JSON and XML"
+      ],
+      "config": "direct",
+      "expected": "42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.735,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 12993,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 12995
+      },
+      "answer": "42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "json_and_xml",
+      "categories": [
+        "JSON and XML"
+      ],
+      "config": "headroom",
+      "expected": "42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 11687.6,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 12585,
+          "tokens_after": 6971,
+          "tokens_saved": 5614,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.63",
+            "router:text:0.63",
+            "router:text:0.63",
+            "router:text:0.63",
+            "router:text:0.63",
+            "router:text:0.63",
+            "router:text:0.63"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.63": 7
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.754,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 7597,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 7599
+      },
+      "answer": "42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "9616",
+        "x-headroom-tokens-after": "6284",
+        "x-headroom-tokens-saved": "3332",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:text:0.63,router:text:0.63,router:text:0.63,router:text:0.63,router:text:0.63,router:text:0.63,router:text:0.63",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "json_and_xml",
+      "categories": [
+        "JSON and XML"
+      ],
+      "config": "sb_compress",
+      "expected": "42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 169.2,
+      "compression_meta": {
+        "sb": {
+          "pieces": 7,
+          "estimated_tokens_before": 15820,
+          "estimated_tokens_after": 13594
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.643,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 10865,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 10867
+      },
+      "answer": "42",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "json_and_xml",
+      "categories": [
+        "JSON and XML"
+      ],
+      "config": "combined",
+      "expected": "42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 424.0,
+      "compression_meta": {
+        "sb": {
+          "pieces": 7,
+          "estimated_tokens_before": 15820,
+          "estimated_tokens_after": 13594
+        },
+        "headroom": {
+          "tokens_before": 9904,
+          "tokens_after": 9904,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.798,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 11230,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 11232
+      },
+      "answer": "42",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "9602",
+        "x-headroom-tokens-after": "9602",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "streaming",
+      "categories": [
+        "streaming responses"
+      ],
+      "config": "direct",
+      "expected": "STREAM-88",
+      "stream": true,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.568,
+      "ttft_s": 1.509,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 7889,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 7894
+      },
+      "answer": "STREAM-88",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "streaming",
+      "categories": [
+        "streaming responses"
+      ],
+      "config": "headroom",
+      "expected": "STREAM-88",
+      "stream": true,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 18350.8,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 7508,
+          "tokens_after": 6487,
+          "tokens_saved": 1021,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78",
+            "router:text:0.78"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.78": 10
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.692,
+      "ttft_s": 1.661,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 7889,
+        "prompt_tokens_details": {
+          "cached_tokens": 7808
+        },
+        "total_tokens": 7894
+      },
+      "answer": "STREAM-88",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "streaming",
+      "categories": [
+        "streaming responses"
+      ],
+      "config": "sb_compress",
+      "expected": "STREAM-88",
+      "stream": true,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 95.4,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 12090,
+          "estimated_tokens_after": 1160
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.359,
+      "ttft_s": 1.349,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 929,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 934
+      },
+      "answer": "STREAM-88",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "streaming",
+      "categories": [
+        "streaming responses"
+      ],
+      "config": "combined",
+      "expected": "STREAM-88",
+      "stream": true,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 306.7,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 12090,
+          "estimated_tokens_after": 1160
+        },
+        "headroom": {
+          "tokens_before": 948,
+          "tokens_after": 948,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.672,
+      "ttft_s": 1.643,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 929,
+        "prompt_tokens_details": {
+          "cached_tokens": 896
+        },
+        "total_tokens": 934
+      },
+      "answer": "STREAM-88",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "multi_turn_agent_workflow",
+      "categories": [
+        "multi-turn agent workflows"
+      ],
+      "config": "direct",
+      "expected": "DONE-7",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.189,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 14267,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 14272
+      },
+      "answer": "DONE-7",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "multi_turn_agent_workflow",
+      "categories": [
+        "multi-turn agent workflows"
+      ],
+      "config": "headroom",
+      "expected": "DONE-7",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 25734.2,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 13532,
+          "tokens_after": 7847,
+          "tokens_saved": 5685,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:smart_crusher:0.65",
+            "router:smart_crusher:0.65",
+            "router:smart_crusher:0.65",
+            "router:smart_crusher:0.65",
+            "router:smart_crusher:0.65",
+            "router:smart_crusher:0.65",
+            "router:text:0.65",
+            "router:text:0.65",
+            "router:text:0.65",
+            "router:smart_crusher:0.65"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:smart_crusher:0.65": 7,
+            "router:text:0.65": 3
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.215,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 8748,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 8753
+      },
+      "answer": "DONE-7",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "9478",
+        "x-headroom-tokens-after": "6756",
+        "x-headroom-tokens-saved": "2722",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:smart_crusher:0.65,router:smart_crusher:0.65,router:smart_crusher:0.65,router:smart_crusher:0.65,router:smart_crusher:0.65,router:smart_crusher:0.65,router:text:0.65,router:text:0.65,router:text:0.65,router:smart_crusher:0.65",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "multi_turn_agent_workflow",
+      "categories": [
+        "multi-turn agent workflows"
+      ],
+      "config": "sb_compress",
+      "expected": "DONE-7",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 177.8,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 16569,
+          "estimated_tokens_after": 13217
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.561,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 10816,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 10821
+      },
+      "answer": "DONE-7",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "multi_turn_agent_workflow",
+      "categories": [
+        "multi-turn agent workflows"
+      ],
+      "config": "combined",
+      "expected": "DONE-7",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 13322.1,
+      "compression_meta": {
+        "sb": {
+          "pieces": 10,
+          "estimated_tokens_before": 16569,
+          "estimated_tokens_after": 13217
+        },
+        "headroom": {
+          "tokens_before": 9911,
+          "tokens_after": 5745,
+          "tokens_saved": 4166,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53",
+            "router:text:0.52",
+            "router:smart_crusher:0.53",
+            "router:smart_crusher:0.53"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:smart_crusher:0.53": 9,
+            "router:text:0.52": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.014,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 6536,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 6541
+      },
+      "answer": "DONE-7",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "8027",
+        "x-headroom-tokens-after": "4698",
+        "x-headroom-tokens-saved": "3329",
+        "x-headroom-model": "deepseek-v4.1-flash-1214",
+        "x-headroom-transforms": "router:smart_crusher:0.53,router:smart_crusher:0.53,router:smart_crusher:0.53,router:smart_crusher:0.53,router:smart_crusher:0.53,router:smart_crusher:0.53,router:smart_crusher:0.53,router:text:0.52,router:smart_crusher:0.53,router:smart_crusher:0.53",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    }
+  ]
+}

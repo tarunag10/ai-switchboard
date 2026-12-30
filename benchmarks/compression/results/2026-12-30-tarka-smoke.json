@@ -1,0 +1,370 @@
+{
+  "provider": "tarka",
+  "model": "deepseek-v4.1-flash",
+  "proxy_port": 6790,
+  "timestamp": "2026-12-30T04:37:36Z",
+  "results": [
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "direct",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.815,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 3,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 5428,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 5431
+      },
+      "answer": "17",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "headroom",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 124.5,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 5373,
+          "tokens_after": 5373,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:analysis_context",
+            "router:protected:recent_code"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:protected:analysis_context": 7,
+            "router:protected:recent_code": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 4.011,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 3,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 5428,
+        "prompt_tokens_details": {
+          "cached_tokens": 5376
+        },
+        "total_tokens": 5431
+      },
+      "answer": "17",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "5769",
+        "x-headroom-tokens-after": "5769",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash",
+        "x-headroom-transforms": "router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "sb_compress",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 160.9,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 9645,
+          "estimated_tokens_after": 7493
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.274,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 3,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 4364,
+        "prompt_tokens_details": {
+          "cached_tokens": 64
+        },
+        "total_tokens": 4367
+      },
+      "answer": "17",
+      "headroom_headers": {},
+      "answer_ok": true
+    },
+    {
+      "id": "coding_agents",
+      "categories": [
+        "coding agents"
+      ],
+      "config": "combined",
+      "expected": "17",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 159.3,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 9645,
+          "estimated_tokens_after": 7493
+        },
+        "headroom": {
+          "tokens_before": 4085,
+          "tokens_after": 4085,
+          "tokens_saved": 0,
+          "transforms_applied": [
+            "router:protected:system_message"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.673,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 3,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 4364,
+        "prompt_tokens_details": {
+          "cached_tokens": 4352
+        },
+        "total_tokens": 4367
+      },
+      "answer": "17",
+      "headroom_headers": {
+        "x-headroom-tokens-before": "4801",
+        "x-headroom-tokens-after": "4801",
+        "x-headroom-tokens-saved": "0",
+        "x-headroom-model": "deepseek-v4.1-flash",
+        "x-headroom-transforms": "router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:analysis_context,router:protected:recent_code",
+        "x-headroom-cached": "true"
+      },
+      "answer_ok": true
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "direct",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 0.0,
+      "compression_meta": null,
+      "ok": true,
+      "error": null,
+      "elapsed_s": 1.89,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 71,
+        "completion_tokens_details": {
+          "reasoning_tokens": 28
+        },
+        "prompt_tokens": 10784,
+        "prompt_tokens_details": {
+          "cached_tokens": 10752
+        },
+        "total_tokens": 10855
+      },
+      "answer": "",
+      "headroom_headers": {},
+      "answer_ok": false
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "headroom",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 124.4,
+      "compression_meta": {
+        "headroom": {
+          "tokens_before": 9940,
+          "tokens_after": 4609,
+          "tokens_saved": 5331,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.55",
+            "router:smart_crusher:0.54",
+            "router:smart_crusher:0.54"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:smart_crusher:0.54": 7,
+            "router:smart_crusher:0.55": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 0.019,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 116,
+        "completion_tokens_details": {
+          "reasoning_tokens": 73
+        },
+        "prompt_tokens": 5457,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 5573
+      },
+      "answer": "",
+      "headroom_headers": {},
+      "answer_ok": false
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "sb_compress",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 154.8,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 10506,
+          "estimated_tokens_after": 8335
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 2.654,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 61,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens": 8435,
+        "prompt_tokens_details": {
+          "cached_tokens": 8384
+        },
+        "total_tokens": 8496
+      },
+      "answer": "",
+      "headroom_headers": {},
+      "answer_ok": false
+    },
+    {
+      "id": "structured_tool_calls",
+      "categories": [
+        "structured tool calls"
+      ],
+      "config": "combined",
+      "expected": "SITE-42",
+      "stream": false,
+      "anchors_ok": true,
+      "tool_structure_ok": true,
+      "compression_latency_ms": 245.7,
+      "compression_meta": {
+        "sb": {
+          "pieces": 8,
+          "estimated_tokens_before": 10506,
+          "estimated_tokens_after": 8335
+        },
+        "headroom": {
+          "tokens_before": 7591,
+          "tokens_after": 4424,
+          "tokens_saved": 3167,
+          "transforms_applied": [
+            "router:protected:system_message",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.60",
+            "router:text:0.56",
+            "router:text:0.60",
+            "router:text:0.60"
+          ],
+          "transforms_summary": {
+            "router:protected:system_message": 1,
+            "router:text:0.60": 7,
+            "router:text:0.56": 1
+          }
+        }
+      },
+      "ok": true,
+      "error": null,
+      "elapsed_s": 0.016,
+      "ttft_s": null,
+      "usage": {
+        "completion_tokens": 128,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        },
+        "prompt_tokens": 5259,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "total_tokens": 5387
+      },
+      "answer": "",
+      "headroom_headers": {},
+      "answer_ok": false
+    }
+  ]
+}

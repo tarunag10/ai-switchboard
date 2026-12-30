@@ -7,6 +7,7 @@
 use std::io::{Read, Write};
 
 use chrono::DateTime;
+use switchboard_core::prompt_compression::{compress_prompt, CompressionOptions};
 use switchboard_core::router::{build_endpoint_route_plan, EndpointRoutePlanInput};
 use switchboard_core::workbench::WorkbenchSession;
 use switchboard_core::{ExecutionMode, HarnessSurface};
@@ -24,6 +25,7 @@ Usage:
   switchboard harness status
   switchboard router endpoint plan
   switchboard workbench session serialize
+  switchboard compress
   switchboard --help
 
 Safety:
@@ -32,6 +34,8 @@ Safety:
   stdin and writes a deterministic observe-only plan without provider traffic.
   workbench session serialize reads one bounded JSON document from stdin,
   validates the content-free Workbench session, and writes deterministic JSON.
+  compress reads one bounded UTF-8 document from stdin and writes the
+  SB-Compress balanced result as deterministic JSON, including verification.
   No command starts a process, accesses a provider, or reads or writes files.";
 
 pub fn run_cli<R: Read, W: Write, E: Write>(
@@ -47,6 +51,7 @@ pub fn run_cli<R: Read, W: Write, E: Write>(
         [command, subcommand] if command == "harness" && subcommand == "status" => {
             write_harness_status(output, error)
         }
+        [command] if command == "compress" => write_compress_result(input, output, error),
         [command, subject, action]
             if command == "router" && subject == "endpoint" && action == "plan" =>
         {
@@ -68,6 +73,29 @@ pub fn run_cli<R: Read, W: Write, E: Write>(
             usage_error(error, "expected `switchboard workbench session serialize`")
         }
         _ => usage_error(error, "unsupported command"),
+    }
+}
+
+fn write_compress_result<R: Read, W: Write, E: Write>(
+    input: &mut R,
+    output: &mut W,
+    error: &mut E,
+) -> u8 {
+    let bytes = match read_bounded(input, MAX_SESSION_INPUT_BYTES) {
+        Ok(bytes) => bytes,
+        Err(ReadFailure::TooLarge) => {
+            return invalid_input(error, "compression input exceeds 1 MiB limit")
+        }
+        Err(ReadFailure::Input) => return invalid_input(error, "failed to read compression input"),
+    };
+    let text = match String::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(_) => return invalid_input(error, "compression input must be valid UTF-8"),
+    };
+    let result = compress_prompt(&text, CompressionOptions::default());
+    match serde_json::to_vec(&result) {
+        Ok(encoded) => write_json(output, error, &encoded),
+        Err(_) => internal_error(error, "failed to encode compression result"),
     }
 }
 
